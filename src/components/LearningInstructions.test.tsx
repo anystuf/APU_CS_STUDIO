@@ -72,3 +72,18 @@ describe('actual guided lesson headings', () => {
     expect(html).not.toContain('>Before you submit<')
   })
 })
+
+
+describe('embedded lesson illustrations', () => {
+  it('renders a local illustration with accessible alternative text', () => {
+    const html = renderToStaticMarkup(<GuidedLesson text={'# GUIDED LESSON\n## Backup\n![Two save files](lesson-assets/game-save-backup.svg)'}/>)
+    expect(html).toContain('lesson-assets/game-save-backup.svg')
+    expect(html).toContain('alt="Two save files"')
+    expect(html).toContain('lesson-illustration')
+  })
+  it('rejects external or unapproved image sources while preserving alternative text', () => {
+    const html = renderToStaticMarkup(<GuidedLesson text={'# GUIDED LESSON\n## Backup\n![External image](https://example.com/tracker.png)'}/>)
+    expect(html).not.toContain('src="https://example.com')
+    expect(html).toContain('External image')
+  })
+})

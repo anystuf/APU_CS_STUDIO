@@ -46,3 +46,6 @@
 .guided-pagination{border-top:1px solid #baccc2;justify-content:space-between;padding-top:1rem}
 .guided-feedback-correct{color:#16745d}.guided-feedback-retry{color:#986018}
 @media(max-width:760px){.guided-layout{grid-template-columns:1fr;gap:.9rem}.guided-nav{position:static;display:flex;flex-direction:row;overflow-x:auto;flex-wrap:nowrap;border-right:0;border-bottom:1px solid #baccc2;padding:0 0 .5rem}.guided-nav button{flex:0 0 145px;min-width:145px;width:auto}.guided-nav button[aria-current=step]{border-left:0;border-bottom:3px solid #16745d;padding-left:.5rem}.guided-content{padding:0}.dashboard-current-lesson>svg{display:none}}
+
+/* Local teaching illustrations: an integral part of the lesson, not a slide deck. */
+.lesson-illustration{display:block;width:100%;max-width:780px;height:auto;margin:1rem auto .65rem;border:1px solid #baccc2;border-radius:.55rem;background:#f4f7f5}
