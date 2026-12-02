@@ -87,3 +87,30 @@ describe('embedded lesson illustrations', () => {
     expect(html).toContain('External image')
   })
 })
+
+
+describe('teacher live coding', () => {
+  it('starts with a blank editor and hides reference examples and answers', () => {
+    const demo = JSON.stringify({code:'print("SECRET_REFERENCE")',output:'SECRET_OUTPUT',explanation:'SECRET_EXPLANATION'})
+    const html = renderToStaticMarkup(<GuidedLesson teacher text={'# GUIDED LESSON\n## Live\n```demo\n'+demo+'\n```'}/>)
+    expect(html).toContain('live.py')
+    expect(html).toContain('Show example')
+    expect(html).toContain('Clear editor')
+    expect(html).not.toContain('SECRET_REFERENCE')
+    expect(html).not.toContain('SECRET_OUTPUT')
+    expect(html).not.toContain('SECRET_EXPLANATION')
+  })
+  it('also hides plain Python code blocks in teacher guided lessons', () => {
+    const html = renderToStaticMarkup(<GuidedLesson teacher text={'# GUIDED LESSON\n## Live\n```python\nprint("HIDDEN_PYTHON")\n```'}/>)
+    expect(html).toContain('live.py')
+    expect(html).toContain('Show example')
+    expect(html).not.toContain('HIDDEN_PYTHON')
+  })
+  it('keeps the student example editor and standard code blocks', () => {
+    const demo=JSON.stringify({code:'print("REFERENCE")',output:'REFERENCE',explanation:'Explanation'})
+    const html=renderToStaticMarkup(<GuidedLesson text={'# GUIDED LESSON\n## Practice\n```demo\n'+demo+'\n```\n\n```python\nprint("STATIC_EXAMPLE")\n```'}/>)
+    expect(html).toContain('example.py')
+    expect(html).toContain('STATIC_EXAMPLE')
+    expect(html).not.toContain('Show example')
+  })
+})

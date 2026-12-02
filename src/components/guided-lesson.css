@@ -49,3 +49,5 @@
 
 /* Local teaching illustrations: an integral part of the lesson, not a slide deck. */
 .lesson-illustration{display:block;width:100%;max-width:780px;height:auto;margin:1rem auto .65rem;border:1px solid #baccc2;border-radius:.55rem;background:#f4f7f5}
+
+.guided-live-hint{font-size:.85rem;color:inherit;opacity:.82;margin:.6rem 0}.guided-reference{margin:1rem 0;padding:.7rem 0;border-top:1px solid #baccc2}.guided-reference h4{margin:.25rem 0}.guided-reference summary{cursor:pointer;font-weight:600}.teacher-lesson-present .guided-live-hint{font-size:1rem}
