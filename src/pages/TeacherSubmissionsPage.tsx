@@ -10,8 +10,9 @@ type ReviewTab = 'saved' | 'submitted'
 export function TeacherSubmissionsPage() {
   const [params] = useSearchParams()
   const activityId = params.get('activity')
+  const studentId = params.get('student')
   const { session } = useAuth()
-  const [tab, setTab] = useState<ReviewTab>('saved')
+  const [tab, setTab] = useState<ReviewTab>(() => params.get('tab') === 'submitted' ? 'submitted' : 'saved')
   const [workspaces, setWorkspaces] = useState<CodeWorkspace[]>([])
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [drafts, setDrafts] = useState<Record<string, string>>({})
@@ -30,6 +31,7 @@ export function TeacherSubmissionsPage() {
     let workspaceQuery = supabase.from('cs_code_workspaces').select('*,cs_profiles(full_name,email),cs_activities(title),cs_workspace_feedback(*)').order('updated_at', { ascending: false })
     let attemptQuery = supabase.from('cs_activity_attempts').select('*,cs_profiles(full_name,email),cs_activities(title),cs_teacher_feedback(*)').order('submitted_at', { ascending: false })
     if (activityId) { workspaceQuery = workspaceQuery.eq('activity_id', activityId); attemptQuery = attemptQuery.eq('activity_id', activityId) }
+    if (studentId) { workspaceQuery = workspaceQuery.eq('student_id', studentId); attemptQuery = attemptQuery.eq('student_id', studentId) }
     const [workspaceResult, attemptResult] = await Promise.all([workspaceQuery, attemptQuery])
     if (workspaceResult.error || attemptResult.error) {
       setLoadError(workspaceResult.error?.message ?? attemptResult.error?.message ?? 'We couldn’t load student work. Please try again.')
@@ -44,7 +46,7 @@ export function TeacherSubmissionsPage() {
       ...attemptRows.map((attempt) => [`attempt-${attempt.id}`, attempt.cs_teacher_feedback?.[0]?.comment ?? '']),
     ]))
     } catch { setLoadError('Could not load student work. Check your connection and retry.') } finally { setLoading(false) }
-  }, [activityId])
+  }, [activityId, studentId])
 
   useEffect(() => { void load() }, [load])
 
@@ -84,7 +86,7 @@ export function TeacherSubmissionsPage() {
   return <main className="page">
     <p className="eyebrow">STUDENT WORK</p><h1>Student work</h1>
     <p className="lede">Review students’ saved code and submitted work, then share feedback to guide their next steps.</p>
-    {activityId && <p className="status">Showing work for this activity only. <Link to={`/teacher/activity/${activityId}`}>Back to Activity</Link> · <Link to="/teacher/submissions">View All Student Work</Link></p>}
+    {activityId && <p className="status">Showing work for this activity{studentId ? ' and selected student' : ''} only. <Link to={`/teacher/activity/${activityId}`}>Back to Activity</Link> · <Link to="/teacher/submissions">View All Student Work</Link></p>}
     <div className="review-toolbar">
       <div className="tabs review-tabs">
         <button className={tab === 'saved' ? 'active' : ''} aria-pressed={tab==='saved'} onClick={() => {setTab('saved');setReviewFilter('all')}}><Save size={17}/> Saved Drafts <span>{workspaces.length}</span></button>
