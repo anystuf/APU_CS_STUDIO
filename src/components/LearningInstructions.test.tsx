@@ -131,3 +131,13 @@ describe('synchronized teaching script',()=>{
   expect(student).not.toContain('INTRO_CUE');expect(student).not.toContain('TYPE_CUE');expect(student).not.toContain('EXIT_CUE')
  })
 })
+
+
+describe('live presenter display',()=>{
+ it('mirrors remote section, reveals and output, but never teacher notes',()=>{
+  const demo=JSON.stringify({code:'print(7)',output:'7',explanation:'EXPLANATION'})
+  const text='# GUIDED LESSON\n## First\nRead.\n## Second\n```demo\n'+demo+'\n```'
+  const html=renderToStaticMarkup(<GuidedLesson teacher text={text} script={{Second:{intro:{say:['PRIVATE_NOTE']}}}} presentation={{state:{active:1,complete:[0],examples:{'1:1':{code:'print(7)',result:'7',running:false,revealed:true,showExample:true}},checks:{},scroll:{block:'section',fraction:0}},setState:()=>{},readOnly:true,enabled:true}}/>)
+  expect(html).toContain('Section 2 of 2');expect(html).toContain('Reference example');expect(html).toContain('EXPLANATION');expect(html).toContain('This display follows the teacher.');expect(html).not.toContain('PRIVATE_NOTE');expect(html).toContain('disabled')
+ })
+})

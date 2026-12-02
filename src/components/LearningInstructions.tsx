@@ -1,50 +1,51 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import CodeMirror from '@uiw/react-codemirror'
 import { python } from '@codemirror/lang-python'
 import { Check, ChevronLeft, ChevronRight, Play, RotateCcw, Square } from 'lucide-react'
 import { runPython, stopPython } from '../lib/pyodide/runner'
 import './guided-lesson.css'
+import {emptyExample,emptyPresenter,navigateSection,patchExample,type ExampleState,type PresenterControl} from '../utils/presenterState'
 import type { TeachingCue, SectionScript, LessonScript } from '../utils/teacherScripts'
 
 type GuidedCheck = { question: string; options: string[]; answer: number; feedback: string }
 type GuidedDemo = { code: string; output: string; explanation: string; visual?: { label: string; items: string[] }[] }
 
-function ConceptCheck({ data }: { data: GuidedCheck }) {
-  const [selected, setSelected] = useState<number | null>(null)
-  return <div className="guided-check"><h3>Check your understanding</h3><p>{data.question}</p><div className="guided-options" role="group" aria-label={data.question}>{data.options.map((option, i) => <button type="button" key={i} aria-pressed={selected === i} className={selected === i ? (i === data.answer ? 'guided-correct' : 'guided-retry') : ''} onClick={() => setSelected(i)}>{option}</button>)}</div>{selected !== null && <p role="status" className={`guided-feedback ${selected === data.answer ? "guided-feedback-correct" : "guided-feedback-retry"}`}>{selected === data.answer ? 'Correct! ' + data.feedback : 'Not quite. Revisit the example and try again.'}</p>}</div>
+function ConceptCheck({ data, selection, onSelect, readOnly=false }: { data: GuidedCheck;selection?:number|null;onSelect?:(value:number)=>void;readOnly?:boolean }) {
+  const [localSelected,setLocalSelected]=useState<number|null>(null)
+  const selected=onSelect?selection??null:localSelected
+  const setSelected=(value:number)=>{if(!readOnly){if(onSelect)onSelect(value);else setLocalSelected(value)}}
+  return <div className="guided-check"><h3>Check your understanding</h3><p>{data.question}</p><div className="guided-options" role="group" aria-label={data.question}>{data.options.map((option, i) => <button type="button" key={i} disabled={readOnly} aria-pressed={selected === i} className={selected === i ? (i === data.answer ? 'guided-correct' : 'guided-retry') : ''} onClick={() => setSelected(i)}>{option}</button>)}</div>{selected !== null && <p role="status" className={`guided-feedback ${selected === data.answer ? "guided-feedback-correct" : "guided-feedback-retry"}`}>{selected === data.answer ? 'Correct! ' + data.feedback : 'Not quite. Revisit the example and try again.'}</p>}</div>
 }
-function GuidedRun({ data, teacher = false, draft, onDraftChange }: { data: GuidedDemo; teacher?: boolean; draft?: string; onDraftChange?: (code:string)=>void }) {
-  const [localCode, setLocalCode] = useState(teacher ? '' : data.code)
-  const code = teacher && draft !== undefined ? draft : localCode
-  const setCode = (value:string) => { setLocalCode(value); onDraftChange?.(value) }
-  const [result, setResult] = useState('')
-  const [running, setRunning] = useState(false)
-  const [revealed, setRevealed] = useState(false)
-  const [showExample, setShowExample] = useState(false)
-  useEffect(() => () => stopPython(), [])
-  async function run() {
-    setRunning(true); setResult('')
-    try { const r = await runPython(code, ''); setResult(r.stderr || r.stdout || '(No output)') }
-    catch (error) { setResult(error instanceof Error ? error.message : 'Unable to run Python. Try again.') }
-    finally { setRunning(false) }
+function GuidedRun({ data, teacher = false, live, onLiveChange, readOnly=false }: { data: GuidedDemo;teacher?:boolean;live?:ExampleState;onLiveChange?:(patch:Partial<ExampleState>)=>void;readOnly?:boolean }) {
+  const [local,setLocal]=useState(()=>emptyExample(teacher?'':data.code))
+  const {code,result,running,revealed,showExample}=live??local
+  const patch=(change:Partial<ExampleState>)=>{if(readOnly)return;if(onLiveChange)onLiveChange(change);else setLocal(old=>({...old,...change}))}
+  const setCode=(value:string)=>{if(value!==code)patch({code:value})}
+  useEffect(()=>()=>{if(!readOnly)stopPython()},[readOnly])
+  async function run(){
+    if(readOnly||running)return
+    patch({running:true,result:''})
+    try{const result=await runPython(code,'');patch({result:result.stderr||result.stdout||'(No output)',running:false})}
+    catch(error){patch({result:error instanceof Error?error.message:'Unable to run Python. Try again.',running:false})}
   }
-  function reset() {
-    if (teacher && code.trim() && !window.confirm('Clear your live code?')) return
-    setCode(teacher ? '' : data.code); setResult(''); setRevealed(false); setShowExample(false)
+  function reset(){
+    if(readOnly)return
+    if(teacher&&code.trim()&&!window.confirm('Clear your live code?'))return
+    patch(emptyExample(teacher?'':data.code))
   }
   return <div className="guided-demo">
     {teacher && <p className="guided-live-hint">Live coding</p>}
     <div className="guided-editor"><div className="guided-editor-bar"><span>Python</span><span>{teacher ? 'live.py' : 'example.py'}</span></div>
-    <CodeMirror aria-label={teacher?'Teacher live coding editor':'Editable Python example'} value={code} onChange={setCode} extensions={[python()]} theme="dark" minHeight={teacher?'180px':'128px'} readOnly={running} basicSetup={{lineNumbers:true,foldGutter:false}}/></div>
+    <CodeMirror aria-label={teacher?'Teacher live coding editor':'Editable Python example'} value={code} onChange={setCode} extensions={[python()]} theme="dark" minHeight={teacher?'180px':'128px'} readOnly={readOnly||running} basicSetup={{lineNumbers:true,foldGutter:false}}/></div>
     <div className="guided-actions">
-      <button type="button" className="button compact" disabled={running || (teacher && !code.trim())} onClick={() => void run()}><Play size={15} aria-hidden="true"/> {running ? 'Running…' : 'Run code'}</button>
-      {running && <button type="button" className="button compact secondary" onClick={stopPython}><Square size={15} aria-hidden="true"/> Stop</button>}
-      <button type="button" className="button compact secondary" disabled={running} onClick={reset}><RotateCcw size={15} aria-hidden="true"/> {teacher?'Clear editor':'Reset'}</button>
-      {teacher && <button type="button" className="button compact secondary" aria-expanded={showExample} onClick={()=>setShowExample(v=>!v)}>{showExample?'Hide example':'Show example'}</button>}
-      {(data.explanation || data.output || data.visual?.length) && <button type="button" className="button compact secondary" aria-expanded={revealed} onClick={() => setRevealed(v => !v)}>{revealed ? 'Hide explanation' : 'Show explanation'}</button>}
+      <button type="button" className="button compact" disabled={readOnly||running || (teacher && !code.trim())} onClick={() => void run()}><Play size={15} aria-hidden="true"/> {running ? 'Running…' : 'Run code'}</button>
+      {running && <button type="button" className="button compact secondary" disabled={readOnly} onClick={stopPython}><Square size={15} aria-hidden="true"/> Stop</button>}
+      <button type="button" className="button compact secondary" disabled={readOnly||running} onClick={reset}><RotateCcw size={15} aria-hidden="true"/> {teacher?'Clear editor':'Reset'}</button>
+      {teacher && <button type="button" className="button compact secondary" disabled={readOnly} aria-expanded={showExample} onClick={()=>patch({showExample:!showExample})}>{showExample?'Hide example':'Show example'}</button>}
+      {(data.explanation || data.output || data.visual?.length) && <button type="button" className="button compact secondary" disabled={readOnly} aria-expanded={revealed} onClick={() => patch({revealed:!revealed})}>{revealed ? 'Hide explanation' : 'Show explanation'}</button>}
     </div>
     {result && <div aria-live="polite"><h4>Output</h4><pre>{result}</pre></div>}
-    {teacher && showExample && <section className="guided-reference"><h4>Reference example</h4><pre>{data.code}</pre><button type="button" className="button compact secondary" disabled={running} onClick={()=>{if(code.trim()&&!window.confirm('Replace your live code with the reference example?'))return;setCode(data.code);setResult('')}}>Load into editor</button></section>}
+    {teacher && showExample && <section className="guided-reference"><h4>Reference example</h4><pre>{data.code}</pre><button type="button" className="button compact secondary" disabled={readOnly||running} onClick={()=>{if(code.trim()&&!window.confirm('Replace your live code with the reference example?'))return;patch({code:data.code,result:''})}}>Load into editor</button></section>}
     {revealed && <div>{data.output && <><h4>Expected output (original example)</h4><pre>{data.output}</pre></>}{Array.isArray(data.visual) && data.visual.map((row, i) => <div key={i} style={{margin: '.75rem 0'}}><p><strong>{row.label}</strong></p><div style={{display:'flex',flexWrap:'wrap',gap:'.35rem'}}>{row.items.map((item, j) => <span key={j} style={{border:'1px solid #9aaea4',borderRadius:'.45rem',padding:'.5rem',fontFamily:'monospace'}}>{item}</span>)}</div></div>)}<p>{data.explanation}</p></div>}
   </div>
 }
@@ -56,44 +57,80 @@ function TeacherCue({ cue, title }: { cue?: TeachingCue; title: string }) {
 function TeacherNotes({ script, title }: { script:SectionScript; title:string }) {
   return <aside className="teacher-notes-panel" aria-label="Teacher reference"><details open><summary>Teacher notes · {title}</summary><div className="teacher-notes-body"><TeacherCue cue={script.intro} title="Opening"/>{script.demos?.map((cue,i)=><TeacherCue key={i} cue={cue} title={`Example ${i+1}`}/>)}<TeacherCue cue={script.closing} title="Closing"/></div></details></aside>
 }
-function GuidedSectionBody({ markdown, teacher = false, sectionIndex, drafts, onDraftChange }: { markdown: string; teacher?:boolean; sectionIndex:number; drafts:Record<string,string>; onDraftChange:(key:string,code:string)=>void }) {
+function GuidedSectionBody({ markdown, teacher = false, sectionIndex, control }: { markdown: string; teacher?:boolean; sectionIndex:number; control:PresenterControl }) {
   const parts = markdown.split(teacher ? /(```(?:check|demo|python|py)\n[\s\S]*?\n```)/g : /(```(?:check|demo)\n[\s\S]*?\n```)/g)
   return <>{parts.map((part, i) => {
     const match = part.match(/^```(check|demo|python|py)\n([\s\S]*?)\n```$/)
     const key = sectionIndex + ':' + i
-    if (teacher && match && (match[1] === 'python' || match[1] === 'py')) return <GuidedRun key={i} data={{code:match[2]!,output:'',explanation:''}} teacher draft={drafts[key]??''} onDraftChange={code=>onDraftChange(key,code)}/>
+    const wrap=(child:ReactNode)=><div key={i} data-present-block={key}>{child}</div>
+    const demo=(data:GuidedDemo)=>wrap(<GuidedRun data={data} teacher={teacher} readOnly={control.readOnly} live={teacher?(control.state.examples[key]??emptyExample()):undefined} onLiveChange={teacher?patch=>control.setState(old=>patchExample(old,key,patch)):undefined}/>)
+    if (teacher && match && (match[1] === 'python' || match[1] === 'py')) return demo({code:match[2]!,output:'',explanation:''})
     if (match) {
       try {
         const data = JSON.parse(match[2]!)
-        if (match[1] === 'check' && typeof data.question === 'string' && Array.isArray(data.options) && data.options.every((v: unknown) => typeof v === 'string') && Number.isInteger(data.answer) && data.answer >= 0 && data.answer < data.options.length && typeof data.feedback === 'string') return <ConceptCheck key={i} data={data as GuidedCheck}/>
+        if (match[1] === 'check' && typeof data.question === 'string' && Array.isArray(data.options) && data.options.every((v: unknown) => typeof v === 'string') && Number.isInteger(data.answer) && data.answer >= 0 && data.answer < data.options.length && typeof data.feedback === 'string') return wrap(<ConceptCheck data={data as GuidedCheck} readOnly={control.readOnly} selection={teacher?control.state.checks[key]??null:undefined} onSelect={teacher?value=>control.setState(old=>({...old,checks:{...old.checks,[key]:value}})):undefined}/>)
         if (match[1] === 'demo' && typeof data.code === 'string' && typeof data.output === 'string' && typeof data.explanation === 'string') {
-          return <GuidedRun key={i} data={data as GuidedDemo} teacher={teacher} draft={teacher ? drafts[key]??'' : undefined} onDraftChange={teacher ? code=>onDraftChange(key,code) : undefined}/>
+          return demo(data as GuidedDemo)
         }
       } catch { /* malformed content remains visible as Markdown */ }
     }
-    return <Markdown key={i} components={lessonImages} allowedElements={bodyElements} unwrapDisallowed>{part.replace(/\u2014/g, '-')}</Markdown>
+    return wrap(<Markdown components={lessonImages} allowedElements={bodyElements} unwrapDisallowed>{part.replace(/\u2014/g, '-')}</Markdown>)
   })}</>
 }
-export function GuidedLesson({ text, teacher = false, script }: { text: string; teacher?: boolean; script?:LessonScript }) {
+export function GuidedLesson({ text, teacher = false, script, presentation }: { text: string; teacher?: boolean; script?:LessonScript;presentation?:PresenterControl }) {
   const sections = guidedSections(text)
-  const [active, setActive] = useState(0)
-  const [complete, setComplete] = useState<number[]>([])
-  const [drafts,setDrafts] = useState<Record<string,string>>({})
-  const current = sections[active]
-  if (!current) return <LearningInstructions text={text} teacher={teacher}/>
-  const next = () => { setComplete(old => old.includes(active) ? old : [...old, active]); if (active < sections.length - 1) setActive(active + 1) }
+  const [local,setLocal]=useState(emptyPresenter)
+  const control:PresenterControl=presentation??{state:local,setState:setLocal,readOnly:false,enabled:false}
+  const {state,setState,readOnly,enabled}=control
+  const active=Math.min(Math.max(0,state.active),Math.max(0,sections.length-1)),complete=state.complete
+  const current=sections[active],main=useRef<HTMLDivElement>(null)
+  const activeRef=useRef(active)
+  useEffect(()=>{activeRef.current=active},[active])
+  useEffect(()=>{
+    if(!enabled||readOnly)return
+    let frame=0
+    const capture=()=>{
+      if(frame)return
+      frame=requestAnimationFrame(()=>{
+        frame=0;const root=main.current?.querySelector('.guided-content');if(!root)return
+        const target=window.innerHeight*.2,blocks=Array.from(root.querySelectorAll<HTMLElement>('[data-present-block]'))
+        const found=blocks.find(el=>el.getBoundingClientRect().bottom>target),rect=(found??root).getBoundingClientRect()
+        const block=found?.dataset.presentBlock??'section',fraction=Math.round(Math.max(0,Math.min(1,(target-rect.top)/Math.max(1,rect.height)))*100)/100
+        setState(old=>old.active!==activeRef.current||(old.scroll.block===block&&old.scroll.fraction===fraction)?old:{...old,scroll:{block,fraction}})
+      })
+    }
+    window.addEventListener('scroll',capture,{passive:true});capture()
+    return()=>{window.removeEventListener('scroll',capture);cancelAnimationFrame(frame)}
+  },[enabled,readOnly,setState])
+  useEffect(()=>{
+    if(!readOnly||!enabled)return
+    const frame=requestAnimationFrame(()=>{
+      const root=main.current?.querySelector('.guided-content');if(!root)return
+      const anchor=Array.from(root.querySelectorAll<HTMLElement>('[data-present-block]')).find(el=>el.dataset.presentBlock===state.scroll.block)??root
+      const rect=anchor.getBoundingClientRect()
+      window.scrollTo({top:Math.max(0,window.scrollY+rect.top+rect.height*state.scroll.fraction-window.innerHeight*.2),behavior:'auto'})
+    })
+    return()=>cancelAnimationFrame(frame)
+  },[readOnly,enabled,active,state.scroll.block,state.scroll.fraction])
+  const navigate=(index:number,review=false)=>{
+    if(readOnly)return
+    setState(old=>navigateSection(old,index,review))
+    if(enabled)requestAnimationFrame(()=>main.current?.scrollIntoView({block:'start'}))
+  }
+  if(!current)return <LearningInstructions text={text} teacher={teacher}/>
+  const next=()=>navigate(Math.min(active+1,sections.length-1),true)
   const cleanTitle = (title: string) => title.replace(/^\d+\.\s*/, '').split(' · ')[0]!
   const duration = (title: string) => title.split(' · ')[1]
-  const currentScript=teacher?script?.[cleanTitle(current.title)]:undefined
+  const currentScript=teacher&&!readOnly?script?.[cleanTitle(current.title)]:undefined
   return <section className="guided-lesson" aria-label="Guided lesson">
     <div className="guided-header"><strong>Lesson content</strong><span>{complete.length}/{sections.length} sections reviewed</span></div>
     <progress value={complete.length} max={sections.length} aria-label="Sections reviewed"/>
     <div className={`guided-layout${currentScript ? " has-teacher-notes" : ""}`}>
-      <nav className="guided-nav" aria-label="Lesson sections">{sections.map((section, i) => <button type="button" key={i} aria-current={i === active ? 'step' : undefined} onClick={() => setActive(i)}><span className="guided-step-number">{complete.includes(i) ? <Check size={15} aria-label="Reviewed"/> : i + 1}</span><span className="guided-step-name">{cleanTitle(section.title)}{duration(section.title) && <small>{duration(section.title)}</small>}</span></button>)}</nav>
-      <div className="guided-main"><section key={active} className="guided-content"><div className="guided-section-meta">Section {active+1} of {sections.length}{duration(current.title) ? ' · '+duration(current.title) : ''}</div><h2>{cleanTitle(current.title)}</h2><GuidedSectionBody markdown={current.markdown} teacher={teacher} sectionIndex={active} drafts={drafts} onDraftChange={(key,code)=>setDrafts(old=>({...old,[key]:code}))}/></section>
-      <div className="guided-actions guided-pagination"><button type="button" className="button compact secondary" disabled={active === 0} onClick={() => setActive(active - 1)}><ChevronLeft size={16} aria-hidden="true"/> Previous</button><button type="button" className="button compact" onClick={next}>{active === sections.length - 1 ? (complete.includes(active) ? 'Reviewed' : 'Mark as reviewed') : 'Continue'}{active < sections.length - 1 && <ChevronRight size={16} aria-hidden="true"/>}</button></div></div>
+      <nav className="guided-nav" aria-label="Lesson sections">{sections.map((section, i) => <button type="button" key={i} aria-current={i === active ? 'step' : undefined} disabled={readOnly} onClick={() => navigate(i)}><span className="guided-step-number">{complete.includes(i) ? <Check size={15} aria-label="Reviewed"/> : i + 1}</span><span className="guided-step-name">{cleanTitle(section.title)}{duration(section.title) && <small>{duration(section.title)}</small>}</span></button>)}</nav>
+      <div className="guided-main" ref={main}><section key={active} className="guided-content"><div className="guided-section-meta">Section {active+1} of {sections.length}{duration(current.title) ? ' · '+duration(current.title) : ''}</div><h2>{cleanTitle(current.title)}</h2><GuidedSectionBody markdown={current.markdown} teacher={teacher} sectionIndex={active} control={control}/></section>
+      <div className="guided-actions guided-pagination"><button type="button" className="button compact secondary" disabled={readOnly||active === 0} onClick={() => navigate(active - 1)}><ChevronLeft size={16} aria-hidden="true"/> Previous</button><button type="button" className="button compact" disabled={readOnly} onClick={next}>{active === sections.length - 1 ? (complete.includes(active) ? 'Reviewed' : 'Mark as reviewed') : 'Continue'}{active < sections.length - 1 && <ChevronRight size={16} aria-hidden="true"/>}</button></div></div>
       {currentScript&&<TeacherNotes key={active} script={currentScript} title={cleanTitle(current.title)}/>}
-    </div><p className="work-meta">{teacher ? 'Live code stays available as you move between lesson sections during this session. It is not submitted to the class.' : 'Reading progress is tracked for this session. Submit your coding activity to save your work.'}</p></section>
+    </div><p className="work-meta">{readOnly?'This display follows the teacher.':teacher ? 'Live code stays available as you move between lesson sections during this session. It is not submitted to the class.' : 'Reading progress is tracked for this session. Submit your coding activity to save your work.'}</p></section>
 }
 
 import Markdown, { type Components } from 'react-markdown'
