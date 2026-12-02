@@ -33,7 +33,7 @@ function GuidedRun({ data, teacher = false, draft, onDraftChange }: { data: Guid
     setCode(teacher ? '' : data.code); setResult(''); setRevealed(false); setShowExample(false)
   }
   return <div className="guided-demo">
-    {teacher && <p className="guided-live-hint">Live coding · Write your code here. The reference example stays hidden until you reveal it.</p>}
+    {teacher && <p className="guided-live-hint">Live coding</p>}
     <div className="guided-editor"><div className="guided-editor-bar"><span>Python</span><span>{teacher ? 'live.py' : 'example.py'}</span></div>
     <CodeMirror aria-label={teacher?'Teacher live coding editor':'Editable Python example'} value={code} onChange={setCode} extensions={[python()]} theme="dark" minHeight={teacher?'180px':'128px'} readOnly={running} basicSetup={{lineNumbers:true,foldGutter:false}}/></div>
     <div className="guided-actions">
@@ -48,14 +48,17 @@ function GuidedRun({ data, teacher = false, draft, onDraftChange }: { data: Guid
     {revealed && <div>{data.output && <><h4>Expected output (original example)</h4><pre>{data.output}</pre></>}{Array.isArray(data.visual) && data.visual.map((row, i) => <div key={i} style={{margin: '.75rem 0'}}><p><strong>{row.label}</strong></p><div style={{display:'flex',flexWrap:'wrap',gap:'.35rem'}}>{row.items.map((item, j) => <span key={j} style={{border:'1px solid #9aaea4',borderRadius:'.45rem',padding:'.5rem',fontFamily:'monospace'}}>{item}</span>)}</div></div>)}<p>{data.explanation}</p></div>}
   </div>
 }
-function TeacherCue({ cue }: { cue?: TeachingCue }) {
+function TeacherCue({ cue, title }: { cue?: TeachingCue; title: string }) {
   if (!cue) return null
   const groups = [['SAY',cue.say],['ASK',cue.ask],['TYPE',cue.type],['DRAW',cue.draw],['EXPECTED',cue.expected]] as const
-  return <aside className="teacher-cue" aria-label="Teaching script"><p className="teacher-cue-title">Teaching script</p>{groups.map(([label,lines])=>lines?.length ? <div className="teacher-cue-group" key={label}><strong>{label}</strong><div>{lines.map((line,i)=><p key={i}>{line}</p>)}</div></div>:null)}</aside>
+  return <aside className="teacher-cue" aria-label="Teaching script"><p className="teacher-cue-title">{title}</p>{groups.map(([label,lines])=>lines?.length ? <div className="teacher-cue-group" key={label}><strong>{label}</strong><div>{lines.map((line,i)=><p key={i}>{line}</p>)}</div></div>:null)}</aside>
 }
-function GuidedSectionBody({ markdown, teacher = false, sectionIndex, drafts, onDraftChange, script }: { markdown: string; teacher?:boolean; sectionIndex:number; drafts:Record<string,string>; onDraftChange:(key:string,code:string)=>void; script?:SectionScript }) {
+function TeacherNotes({ script, title }: { script:SectionScript; title:string }) {
+  return <aside className="teacher-notes-panel" aria-label="Teacher reference"><details open><summary>Teacher notes · {title}</summary><div className="teacher-notes-body"><TeacherCue cue={script.intro} title="Opening"/>{script.demos?.map((cue,i)=><TeacherCue key={i} cue={cue} title={`Example ${i+1}`}/>)}<TeacherCue cue={script.closing} title="Closing"/></div></details></aside>
+}
+function GuidedSectionBody({ markdown, teacher = false, sectionIndex, drafts, onDraftChange }: { markdown: string; teacher?:boolean; sectionIndex:number; drafts:Record<string,string>; onDraftChange:(key:string,code:string)=>void }) {
   const parts = markdown.split(teacher ? /(```(?:check|demo|python|py)\n[\s\S]*?\n```)/g : /(```(?:check|demo)\n[\s\S]*?\n```)/g)
-  return <>{teacher&&<TeacherCue cue={script?.intro}/>} {parts.map((part, i) => {
+  return <>{parts.map((part, i) => {
     const match = part.match(/^```(check|demo|python|py)\n([\s\S]*?)\n```$/)
     const key = sectionIndex + ':' + i
     if (teacher && match && (match[1] === 'python' || match[1] === 'py')) return <GuidedRun key={i} data={{code:match[2]!,output:'',explanation:''}} teacher draft={drafts[key]??''} onDraftChange={code=>onDraftChange(key,code)}/>
@@ -64,13 +67,12 @@ function GuidedSectionBody({ markdown, teacher = false, sectionIndex, drafts, on
         const data = JSON.parse(match[2]!)
         if (match[1] === 'check' && typeof data.question === 'string' && Array.isArray(data.options) && data.options.every((v: unknown) => typeof v === 'string') && Number.isInteger(data.answer) && data.answer >= 0 && data.answer < data.options.length && typeof data.feedback === 'string') return <ConceptCheck key={i} data={data as GuidedCheck}/>
         if (match[1] === 'demo' && typeof data.code === 'string' && typeof data.output === 'string' && typeof data.explanation === 'string') {
-          const demoIndex=parts.slice(0,i).filter(p=>p.startsWith('```demo\n')).length
-          return <div key={i}>{teacher&&<TeacherCue cue={script?.demos?.[demoIndex]}/>}<GuidedRun data={data as GuidedDemo} teacher={teacher} draft={teacher ? drafts[key]??'' : undefined} onDraftChange={teacher ? code=>onDraftChange(key,code) : undefined}/></div>
+          return <GuidedRun key={i} data={data as GuidedDemo} teacher={teacher} draft={teacher ? drafts[key]??'' : undefined} onDraftChange={teacher ? code=>onDraftChange(key,code) : undefined}/>
         }
       } catch { /* malformed content remains visible as Markdown */ }
     }
     return <Markdown key={i} components={lessonImages} allowedElements={bodyElements} unwrapDisallowed>{part.replace(/\u2014/g, '-')}</Markdown>
-  })}{teacher&&<TeacherCue cue={script?.closing}/>}</>
+  })}</>
 }
 export function GuidedLesson({ text, teacher = false, script }: { text: string; teacher?: boolean; script?:LessonScript }) {
   const sections = guidedSections(text)
@@ -82,13 +84,15 @@ export function GuidedLesson({ text, teacher = false, script }: { text: string; 
   const next = () => { setComplete(old => old.includes(active) ? old : [...old, active]); if (active < sections.length - 1) setActive(active + 1) }
   const cleanTitle = (title: string) => title.replace(/^\d+\.\s*/, '').split(' · ')[0]!
   const duration = (title: string) => title.split(' · ')[1]
+  const currentScript=teacher?script?.[cleanTitle(current.title)]:undefined
   return <section className="guided-lesson" aria-label="Guided lesson">
     <div className="guided-header"><strong>Lesson content</strong><span>{complete.length}/{sections.length} sections reviewed</span></div>
     <progress value={complete.length} max={sections.length} aria-label="Sections reviewed"/>
-    <div className="guided-layout">
+    <div className={`guided-layout${currentScript ? " has-teacher-notes" : ""}`}>
       <nav className="guided-nav" aria-label="Lesson sections">{sections.map((section, i) => <button type="button" key={i} aria-current={i === active ? 'step' : undefined} onClick={() => setActive(i)}><span className="guided-step-number">{complete.includes(i) ? <Check size={15} aria-label="Reviewed"/> : i + 1}</span><span className="guided-step-name">{cleanTitle(section.title)}{duration(section.title) && <small>{duration(section.title)}</small>}</span></button>)}</nav>
-      <div className="guided-main"><section key={active} className="guided-content"><div className="guided-section-meta">Section {active+1} of {sections.length}{duration(current.title) ? ' · '+duration(current.title) : ''}</div><h2>{cleanTitle(current.title)}</h2><GuidedSectionBody markdown={current.markdown} teacher={teacher} sectionIndex={active} script={teacher?script?.[cleanTitle(current.title)]:undefined} drafts={drafts} onDraftChange={(key,code)=>setDrafts(old=>({...old,[key]:code}))}/></section>
+      <div className="guided-main"><section key={active} className="guided-content"><div className="guided-section-meta">Section {active+1} of {sections.length}{duration(current.title) ? ' · '+duration(current.title) : ''}</div><h2>{cleanTitle(current.title)}</h2><GuidedSectionBody markdown={current.markdown} teacher={teacher} sectionIndex={active} drafts={drafts} onDraftChange={(key,code)=>setDrafts(old=>({...old,[key]:code}))}/></section>
       <div className="guided-actions guided-pagination"><button type="button" className="button compact secondary" disabled={active === 0} onClick={() => setActive(active - 1)}><ChevronLeft size={16} aria-hidden="true"/> Previous</button><button type="button" className="button compact" onClick={next}>{active === sections.length - 1 ? (complete.includes(active) ? 'Reviewed' : 'Mark as reviewed') : 'Continue'}{active < sections.length - 1 && <ChevronRight size={16} aria-hidden="true"/>}</button></div></div>
+      {currentScript&&<TeacherNotes key={active} script={currentScript} title={cleanTitle(current.title)}/>}
     </div><p className="work-meta">{teacher ? 'Live code stays available as you move between lesson sections during this session. It is not submitted to the class.' : 'Reading progress is tracked for this session. Submit your coding activity to save your work.'}</p></section>
 }
 

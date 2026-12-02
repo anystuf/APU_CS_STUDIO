@@ -117,13 +117,16 @@ describe('teacher live coding', () => {
 
 
 describe('synchronized teaching script',()=>{
- it('shows teacher cues in the matching section and before its demo, not in student view',()=>{
+ it('shows teacher cues in a separate reference panel for the matching section, not in student view',()=>{
   const demo=JSON.stringify({code:'print(1)',output:'1',explanation:'Output'})
   const text='# GUIDED LESSON\n## 1. Live · 5 min\n\n```demo\n'+demo+'\n```\n## Other\nRead.'
   const script={Live:{intro:{say:['INTRO_CUE']},demos:[{type:['TYPE_CUE']}],closing:{ask:['EXIT_CUE']}},Other:{intro:{say:['OTHER_CUE']}}}
   const html=renderToStaticMarkup(<GuidedLesson teacher text={text} script={script}/>)
   expect(html).toContain('INTRO_CUE');expect(html).toContain('TYPE_CUE');expect(html).toContain('EXIT_CUE');expect(html).not.toContain('OTHER_CUE')
-  expect(html.indexOf('TYPE_CUE')).toBeLessThan(html.indexOf('live.py'))
+  expect(html).toContain('Teacher reference')
+  expect(html.indexOf('TYPE_CUE')).toBeGreaterThan(html.indexOf('live.py'))
+  const clean=renderToStaticMarkup(<GuidedLesson teacher text={text}/>)
+  expect(clean).not.toContain('INTRO_CUE');expect(clean).not.toContain('Teacher reference');expect(clean).toContain('live.py')
   const student=renderToStaticMarkup(<GuidedLesson text={text} script={script}/>)
   expect(student).not.toContain('INTRO_CUE');expect(student).not.toContain('TYPE_CUE');expect(student).not.toContain('EXIT_CUE')
  })

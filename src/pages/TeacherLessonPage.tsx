@@ -16,7 +16,7 @@ function LessonView({lessonId}:{lessonId:string}){
  const [params,setParams]=useSearchParams()
  const presenting=params.get('present')==='1'
  const script=lessonScripts[lessonId]
- const showScript=!!script&&(params.get('script')==='1'||(!presenting&&params.get('script')!=='0'))
+ const showScript=!!script&&params.get('script')==='1'
  const toggleScript=()=>{const next=new URLSearchParams(params);next.set('script',showScript?'0':'1');setParams(next)}
  const [lesson,setLesson]=useState<Lesson|null>(null)
  const [module,setModule]=useState<Module|null>(null)
@@ -32,7 +32,7 @@ function LessonView({lessonId}:{lessonId:string}){
  }catch{setError('Lesson unavailable. Check your course permissions or retry.')}finally{setLoading(false)}},[lessonId])
  useEffect(()=>{void load()},[load])
  return <main className={`page teacher-lesson-view${presenting?' teacher-lesson-present':''}`}>
-  <div className="teacher-lesson-toolbar">{module&&<Link className="back" to={`/teacher/course/${module.course_id}`}><ArrowLeft size={16}/> Course lessons</Link>}<button className="button secondary compact" onClick={()=>setParams(presenting?{}:{present:'1'})}><Monitor size={16}/> {presenting?'Exit presentation':'Present lesson'}</button>{script&&<button className="button secondary compact" aria-pressed={showScript} onClick={toggleScript}>{showScript?'Hide teaching script':'Show teaching script'}</button>}{!presenting&&module&&<Link className="button secondary compact" to={`/teacher/course/${module.course_id}/progress?lesson=${lessonId}`}><ClipboardCheck size={16}/> Student progress</Link>}</div>
+  <div className="teacher-lesson-toolbar">{module&&<Link className="back" to={`/teacher/course/${module.course_id}`}><ArrowLeft size={16}/> Course lessons</Link>}<button className="button secondary compact" onClick={()=>setParams(presenting?{}:{present:'1'})}><Monitor size={16}/> {presenting?'Exit presentation':'Present lesson'}</button>{script&&<button className="button secondary compact" aria-pressed={showScript} onClick={toggleScript}>{showScript?'Hide teacher notes':'Teacher notes'}</button>}{!presenting&&module&&<Link className="button secondary compact" to={`/teacher/course/${module.course_id}/progress?lesson=${lessonId}`}><ClipboardCheck size={16}/> Student progress</Link>}</div>
   {loading&&<p role="status">Loading lesson…</p>}{error&&<div className="alert" role="alert">{error}<button className="button secondary" onClick={()=>void load()}>Retry</button></div>}
   {!loading&&!error&&lesson&&<><p className="eyebrow">{module?.title} · {lesson.status}</p><h1>{displayTitle(lesson.title)}</h1>
   {!!lesson.learning_objectives?.length&&!presenting&&<details className="panel"><summary>Learning objectives</summary><ul>{lesson.learning_objectives.map((o,i)=><li key={i}>{o}</li>)}</ul></details>}
