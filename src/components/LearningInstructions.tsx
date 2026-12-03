@@ -20,6 +20,8 @@ function ConceptCheck({ data, selection, onSelect, readOnly=false }: { data: Gui
 function GuidedRun({ data, teacher = false, live, onLiveChange, readOnly=false }: { data: GuidedDemo;teacher?:boolean;live?:ExampleState;onLiveChange?:(patch:SetStateAction<Partial<ExampleState>>)=>void;readOnly?:boolean }) {
   const [local,setLocal]=useState(()=>emptyExample(teacher?'':data.code))
   const [editorHeight, setEditorHeight] = useState(teacher ? 240 : 180)
+  const resizeStart = useRef<{ y: number; height: number } | null>(null)
+  const resizeEditor = (height: number) => setEditorHeight(Math.max(120, Math.min(720, height)))
   const {code,result,running,revealed,showExample}=live??local
   const patch=(change:Partial<ExampleState>)=>{if(readOnly)return;if(onLiveChange)onLiveChange(change);else setLocal(old=>({...old,...change}))}
   const setCode=(value:string)=>{if(value!==code)patch({code:value})}
@@ -36,17 +38,30 @@ function GuidedRun({ data, teacher = false, live, onLiveChange, readOnly=false }
     patch(emptyExample(teacher?'':data.code))
   }
   return <div className="guided-demo">
-    <div className="guided-editor"><div className="guided-editor-bar"><span>Python</span><span>{teacher ? 'live.py' : 'example.py'}</span>
-      {!readOnly && <label className="guided-editor-height">
-        <span>Editor height</span>
-        <input type="range" min={120} max={720} step={20} value={editorHeight} onChange={event=>setEditorHeight(Number(event.target.value))} aria-valuetext={editorHeight+' pixels'}/>
-      </label>}
-    </div>
+    <div className="guided-editor"><div className="guided-editor-bar"><span>Python</span><span>{teacher ? 'live.py' : 'example.py'}</span></div>
     <TeachingInk readOnly={readOnly} ink={(live??local).ink} onInkChange={action => {
       const update = (previous:Partial<ExampleState>) => ({ink: typeof action === 'function' ? action(previous.ink ?? []) : action})
       if(onLiveChange)onLiveChange(update)
       else setLocal(previous=>({...previous,...update(previous)}))
-    }}><CodeMirror aria-label={teacher?'Teacher live coding editor':'Editable Python example'} value={code} onChange={setCode} extensions={[python()]} theme="dark" height={editorHeight+'px'} readOnly={readOnly||running} basicSetup={{lineNumbers:true,foldGutter:false}}/></TeachingInk></div>
+    }}><CodeMirror aria-label={teacher?'Teacher live coding editor':'Editable Python example'} value={code} onChange={setCode} extensions={[python()]} theme="dark" height={editorHeight+'px'} readOnly={readOnly||running} basicSetup={{lineNumbers:true,foldGutter:false}}/></TeachingInk>
+    {!readOnly && <div className="guided-editor-resize" role="separator" aria-label="Resize Python editor" aria-orientation="horizontal" aria-valuemin={120} aria-valuemax={720} aria-valuenow={editorHeight} tabIndex={0}
+      onPointerDown={event=>{
+        if(event.button!==0)return
+        resizeStart.current={y:event.clientY,height:editorHeight}
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }}
+      onPointerMove={event=>{
+        const start=resizeStart.current
+        if(start&&event.currentTarget.hasPointerCapture(event.pointerId))resizeEditor(start.height+event.clientY-start.y)
+      }}
+      onLostPointerCapture={()=>{resizeStart.current=null}}
+      onKeyDown={event=>{
+        if(event.key!=='ArrowUp'&&event.key!=='ArrowDown')return
+        event.preventDefault()
+        resizeEditor(editorHeight+(event.key==='ArrowDown'?20:-20))
+      }}
+    />}
+    </div>
     <div className="guided-actions">
       <button type="button" className="button compact" disabled={readOnly||running || (teacher && !code.trim())} onClick={() => void run()}><Play size={15} aria-hidden="true"/> {running ? 'Running…' : 'Run code'}</button>
       {running && <button type="button" className="button compact secondary" disabled={readOnly} onClick={stopPython}><Square size={15} aria-hidden="true"/> Stop</button>}
