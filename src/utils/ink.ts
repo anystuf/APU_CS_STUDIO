@@ -1,4 +1,5 @@
 export type InkPoint = { x: number; y: number }
+export type InkStroke = { id: string; color: string; width: number; points: InkPoint[] }
 /** Segment hit testing erases between sparse pointer samples as well as at dots. */
 export function touchesStroke(point: InkPoint, points: InkPoint[], radius: number): boolean {
   return points.some((end, i) => {

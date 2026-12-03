@@ -28,8 +28,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setRole(null)
       setAuthError('')
       void (async () => {
-        await supabase.auth.signOut({ scope: 'local' })
-        if (!user || !user.emailVerified) return
+        if (!user || !user.emailVerified) {
+          await supabase.auth.signOut({ scope: 'local' })
+          return
+        }
         const token = await user.getIdToken()
         const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/firebase-session`, {
           method: 'POST', headers: { Authorization: `Bearer ${token}`, apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },

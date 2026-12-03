@@ -1,11 +1,15 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {supabase} from '../../lib/supabase/client'
 import {decodePresenter,emptyPresenter,type PresenterState,type PresenterControl} from '../../utils/presenterState'
+import {useIdeTabState} from '../../utils/useIdeTabState'
 const table='cs_presenter_sessions'
 const cols='id,lesson_id,state,revision,ended,expires_at'
 type Row={id:string;lesson_id:string;state:unknown;revision:number;ended:boolean;expires_at:string}
-export function useLivePresenter(lessonId:string,ownerId:string,followId:string){
- const [state,setState]=useState<PresenterState>(emptyPresenter)
+export function useLivePresenter(lessonId:string,ownerId:string,followId:string, syncTabs:boolean){
+ const scope=syncTabs&&!followId&&ownerId?JSON.stringify(['guided-lesson',ownerId,lessonId]):undefined
+ const [teacherState,setTeacherState]=useIdeTabState<PresenterState>(scope,'state',emptyPresenter())
+ const [displayState,setDisplayState]=useState<PresenterState>(emptyPresenter)
+ const state=followId?displayState:teacherState
  const [sessionId,setSessionId]=useState('')
  const [status,setStatus]=useState('')
  const [busy,setBusy]=useState(false)
@@ -43,6 +47,12 @@ export function useLivePresenter(lessonId:string,ownerId:string,followId:string)
    if(disposed||active.current!==sessionId||saving.current||Date.now()<retry.current)return
    const snapshot=latest.current,encoded=JSON.stringify(snapshot)
    if(encoded===sent.current)return
+   // Leave room for PostgreSQL JSONB's formatted representation.
+   if(new TextEncoder().encode(encoded).length>180000){
+    setStatus('This lesson state is too large to share. Clear some ink or output to resume.')
+    retry.current=Date.now()+1000
+    return
+   }
    saving.current=true
    try{
     const {data,error}=await supabase.from(table).update({state:snapshot,revision:rev.current+1}).eq('id',sessionId).eq('owner_id',ownerId).eq('ended',false).gt('expires_at',new Date().toISOString()).select('revision').maybeSingle()
@@ -60,10 +70,10 @@ export function useLivePresenter(lessonId:string,ownerId:string,followId:string)
   let disposed=false,seen=-1,reading=false,finished=false
   const accept=(row:Row)=>{
    if(disposed||finished||row.id!==followId||row.lesson_id!==lessonId)return
-   if(row.ended||Date.parse(row.expires_at)<=Date.now()){finished=true;setEnded(true);setReady(false);setState(emptyPresenter());setStatus('Live session ended');return}
+   if(row.ended||Date.parse(row.expires_at)<=Date.now()){finished=true;setEnded(true);setReady(false);setDisplayState(emptyPresenter());setStatus('Live session ended');return}
    const next=decodePresenter(row.state),version=Number(row.revision)
    if(!next||!Number.isFinite(version)||version<seen)return
-   if(version>seen){seen=version;setState(next)}
+   if(version>seen){seen=version;setDisplayState(next)}
    setReady(true);setStatus('Following teacher')
   }
   const refresh=async()=>{
@@ -83,7 +93,7 @@ export function useLivePresenter(lessonId:string,ownerId:string,followId:string)
   const timer=window.setInterval(()=>void refresh(),1500)
   return()=>{disposed=true;window.clearInterval(timer);void supabase.removeChannel(channel)}
  },[followId,lessonId,ownerId])
- const update=useCallback<PresenterControl['setState']>(action=>{if(!followId)setState(action)},[followId])
- const presentation:PresenterControl={state,setState:update,readOnly:!!followId,enabled:!!sessionId||!!followId}
+ const update=useCallback<PresenterControl['setState']>(action=>{if(!followId)setTeacherState(action)},[followId,setTeacherState])
+ const presentation:PresenterControl={state,setState:update,readOnly:!!followId,enabled:!!sessionId||!!followId||!!scope, syncTabs:!!scope}
  return {presentation,sessionId,status,busy,start,stop,ready,ended}
 }

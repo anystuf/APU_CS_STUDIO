@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type SetStateAction } from 'react'
+import { TeachingInk } from './TeachingInk'
 import CodeMirror from '@uiw/react-codemirror'
 import { python } from '@codemirror/lang-python'
 import { Check, ChevronLeft, ChevronRight, Play, RotateCcw, Square } from 'lucide-react'
@@ -16,7 +17,7 @@ function ConceptCheck({ data, selection, onSelect, readOnly=false }: { data: Gui
   const setSelected=(value:number)=>{if(!readOnly){if(onSelect)onSelect(value);else setLocalSelected(value)}}
   return <div className="guided-check"><h3>Check your understanding</h3><p>{data.question}</p><div className="guided-options" role="group" aria-label={data.question}>{data.options.map((option, i) => <button type="button" key={i} disabled={readOnly} aria-pressed={selected === i} className={selected === i ? (i === data.answer ? 'guided-correct' : 'guided-retry') : ''} onClick={() => setSelected(i)}>{option}</button>)}</div>{selected !== null && <p role="status" className={`guided-feedback ${selected === data.answer ? "guided-feedback-correct" : "guided-feedback-retry"}`}>{selected === data.answer ? 'Correct! ' + data.feedback : 'Not quite. Revisit the example and try again.'}</p>}</div>
 }
-function GuidedRun({ data, teacher = false, live, onLiveChange, readOnly=false }: { data: GuidedDemo;teacher?:boolean;live?:ExampleState;onLiveChange?:(patch:Partial<ExampleState>)=>void;readOnly?:boolean }) {
+function GuidedRun({ data, teacher = false, live, onLiveChange, readOnly=false }: { data: GuidedDemo;teacher?:boolean;live?:ExampleState;onLiveChange?:(patch:SetStateAction<Partial<ExampleState>>)=>void;readOnly?:boolean }) {
   const [local,setLocal]=useState(()=>emptyExample(teacher?'':data.code))
   const {code,result,running,revealed,showExample}=live??local
   const patch=(change:Partial<ExampleState>)=>{if(readOnly)return;if(onLiveChange)onLiveChange(change);else setLocal(old=>({...old,...change}))}
@@ -36,7 +37,11 @@ function GuidedRun({ data, teacher = false, live, onLiveChange, readOnly=false }
   return <div className="guided-demo">
     {teacher && <p className="guided-live-hint">Live coding</p>}
     <div className="guided-editor"><div className="guided-editor-bar"><span>Python</span><span>{teacher ? 'live.py' : 'example.py'}</span></div>
-    <CodeMirror aria-label={teacher?'Teacher live coding editor':'Editable Python example'} value={code} onChange={setCode} extensions={[python()]} theme="dark" minHeight={teacher?'180px':'128px'} readOnly={readOnly||running} basicSetup={{lineNumbers:true,foldGutter:false}}/></div>
+    <TeachingInk readOnly={readOnly} ink={(live??local).ink} onInkChange={action => {
+      const update = (previous:Partial<ExampleState>) => ({ink: typeof action === 'function' ? action(previous.ink ?? []) : action})
+      if(onLiveChange)onLiveChange(update)
+      else setLocal(previous=>({...previous,...update(previous)}))
+    }}><CodeMirror aria-label={teacher?'Teacher live coding editor':'Editable Python example'} value={code} onChange={setCode} extensions={[python()]} theme="dark" minHeight={teacher?'180px':'128px'} readOnly={readOnly||running} basicSetup={{lineNumbers:true,foldGutter:false}}/></TeachingInk></div>
     <div className="guided-actions">
       <button type="button" className="button compact" disabled={readOnly||running || (teacher && !code.trim())} onClick={() => void run()}><Play size={15} aria-hidden="true"/> {running ? 'Running…' : 'Run code'}</button>
       {running && <button type="button" className="button compact secondary" disabled={readOnly} onClick={stopPython}><Square size={15} aria-hidden="true"/> Stop</button>}
@@ -63,7 +68,7 @@ function GuidedSectionBody({ markdown, teacher = false, sectionIndex, control }:
     const match = part.match(/^```(check|demo|python|py)\n([\s\S]*?)\n```$/)
     const key = sectionIndex + ':' + i
     const wrap=(child:ReactNode)=><div key={i} data-present-block={key}>{child}</div>
-    const demo=(data:GuidedDemo)=>wrap(<GuidedRun data={data} teacher={teacher} readOnly={control.readOnly} live={teacher?(control.state.examples[key]??emptyExample()):undefined} onLiveChange={teacher?patch=>control.setState(old=>patchExample(old,key,patch)):undefined}/>)
+    const demo=(data:GuidedDemo)=>wrap(<GuidedRun data={data} teacher={teacher} readOnly={control.readOnly} live={teacher?(control.state.examples[key]??emptyExample()):undefined} onLiveChange={teacher?patch=>control.setState(old=>patchExample(old,key,typeof patch==='function'?patch(old.examples[key]??emptyExample()):patch)):undefined}/>)
     if (teacher && match && (match[1] === 'python' || match[1] === 'py')) return demo({code:match[2]!,output:'',explanation:''})
     if (match) {
       try {
@@ -81,7 +86,7 @@ export function GuidedLesson({ text, teacher = false, script, presentation }: { 
   const sections = guidedSections(text)
   const [local,setLocal]=useState(emptyPresenter)
   const control:PresenterControl=presentation??{state:local,setState:setLocal,readOnly:false,enabled:false}
-  const {state,setState,readOnly,enabled}=control
+  const {state,setState,readOnly,enabled,syncTabs}=control
   const active=Math.min(Math.max(0,state.active),Math.max(0,sections.length-1)),complete=state.complete
   const current=sections[active],main=useRef<HTMLDivElement>(null)
   const activeRef=useRef(active)
@@ -90,7 +95,7 @@ export function GuidedLesson({ text, teacher = false, script, presentation }: { 
     if(!enabled||readOnly)return
     let frame=0
     const capture=()=>{
-      if(frame)return
+      if(frame||(syncTabs&&!document.hasFocus()))return
       frame=requestAnimationFrame(()=>{
         frame=0;const root=main.current?.querySelector('.guided-content');if(!root)return
         const target=window.innerHeight*.2,blocks=Array.from(root.querySelectorAll<HTMLElement>('[data-present-block]'))
@@ -101,9 +106,9 @@ export function GuidedLesson({ text, teacher = false, script, presentation }: { 
     }
     window.addEventListener('scroll',capture,{passive:true});capture()
     return()=>{window.removeEventListener('scroll',capture);cancelAnimationFrame(frame)}
-  },[enabled,readOnly,setState])
+  },[enabled,readOnly,setState,syncTabs])
   useEffect(()=>{
-    if(!readOnly||!enabled)return
+    if(!enabled||(!readOnly&&(!syncTabs||document.hasFocus())))return
     const frame=requestAnimationFrame(()=>{
       const root=main.current?.querySelector('.guided-content');if(!root)return
       const anchor=Array.from(root.querySelectorAll<HTMLElement>('[data-present-block]')).find(el=>el.dataset.presentBlock===state.scroll.block)??root
@@ -111,7 +116,7 @@ export function GuidedLesson({ text, teacher = false, script, presentation }: { 
       window.scrollTo({top:Math.max(0,window.scrollY+rect.top+rect.height*state.scroll.fraction-window.innerHeight*.2),behavior:'auto'})
     })
     return()=>cancelAnimationFrame(frame)
-  },[readOnly,enabled,active,state.scroll.block,state.scroll.fraction])
+  },[readOnly,enabled,syncTabs,active,state.scroll.block,state.scroll.fraction])
   const navigate=(index:number,review=false)=>{
     if(readOnly)return
     setState(old=>navigateSection(old,index,review))

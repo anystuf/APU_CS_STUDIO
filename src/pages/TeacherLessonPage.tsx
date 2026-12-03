@@ -18,7 +18,18 @@ function LessonView({lessonId}:{lessonId:string}){
  const [params,setParams]=useSearchParams()
  const following=params.get('follow')??''
  const {session}=useAuth()
- const live=useLivePresenter(lessonId,session?.user.id??'',following)
+ const syncKey='apu-lesson-tab-sync:'+session?.user.id
+ const [syncTabs,setSyncTabs]=useState(()=>{try{return localStorage.getItem(syncKey)!=='off'}catch{return true}})
+ useEffect(()=>{
+  const receive=(event:StorageEvent)=>{if(event.storageArea===localStorage&&event.key===syncKey)setSyncTabs(event.newValue!=='off')}
+  window.addEventListener('storage',receive)
+  return()=>window.removeEventListener('storage',receive)
+ },[syncKey])
+ const live=useLivePresenter(lessonId,session?.user.id??'',following,syncTabs)
+ const setTabPreference=(enabled:boolean)=>{
+  setSyncTabs(enabled)
+  try{localStorage.setItem(syncKey,enabled?'on':'off')}catch{/* Keep the current tab preference. */}
+ }
  const presenting=!!following||params.get('present')==='1'
  const script=lessonScripts[lessonId]
  const showScript=!presenting&&!!script&&params.get('script')==='1'
@@ -51,6 +62,7 @@ function LessonView({lessonId}:{lessonId:string}){
  useEffect(()=>{void load()},[load])
  return <main className={`page teacher-lesson-view${presenting?' teacher-lesson-present':''}`}>
   <div className="teacher-lesson-toolbar">{!following&&module&&<Link className="back" to={`/teacher/course/${module.course_id}`}><ArrowLeft size={16}/> Course lessons</Link>}{!following&&<button className="button secondary compact" onClick={()=>setParams(presenting?{}:{present:'1'})}><Monitor size={16}/> {presenting?'Exit presentation':'Present lesson'}</button>}{!presenting&&script&&<button className="button secondary compact" aria-pressed={showScript} onClick={toggleScript}>{showScript?'Hide teacher notes':'Teacher notes'}</button>}{!presenting&&module&&<Link className="button secondary compact" to={`/teacher/course/${module.course_id}/progress?lesson=${lessonId}`}><ClipboardCheck size={16}/> Student progress</Link>}{!following&&lesson?.introduction?.startsWith('# GUIDED LESSON\n')&&<button className="button compact" disabled={live.busy} onClick={()=>void(live.sessionId?live.stop():startDisplay())}><Radio size={16}/> {live.busy?'Working…':live.sessionId?'Stop live sync':'Start live sync'}</button>}{following&&<span className="presenter-status" role="status"><Radio size={16}/> {live.status||'Connecting…'}</span>}</div>
+  {!following&&lesson?.introduction?.startsWith('# GUIDED LESSON\n')&&<details className="presenter-controls"><summary>Live sync settings</summary><label><input type="checkbox" checked={syncTabs} onChange={event=>setTabPreference(event.target.checked)}/> Sync duplicate lesson tabs automatically</label><p>Open the same lesson with the same account in this browser. For another device, use Start live sync and share the display link.</p></details>}
   {!following&&live.status&&<p className="presenter-status" role="status">{live.status}</p>}
   {!following&&displayLink&&<section className="presenter-controls" aria-label="Live sync controls"><strong>Projector display</strong><p>Open the display on a second window or device signed in with your teacher account. Teacher notes stay here.</p><div className="teacher-lesson-actions"><a className="button compact" href={displayLink} target="_blank" rel="noopener noreferrer">Open synced display</a><button className="button secondary compact" onClick={()=>void copyLink()}>Copy display link</button></div><input aria-label="Display link" value={displayLink} readOnly onFocus={e=>e.currentTarget.select()}/>{copied&&<p role="status">{copied}</p>}</section>}
   {following&&!live.ready&&<p className="status" role="status">{live.ended?'The teacher ended this session.':'Waiting for the teacher’s live lesson state.'}</p>}

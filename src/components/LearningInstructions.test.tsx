@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { emptyPresenter, patchExample } from '../utils/presenterState'
 import { GuidedLesson, LearningInstructions } from './LearningInstructions'
 
 describe('readable learning instructions', () => {
@@ -40,6 +41,16 @@ describe('readable learning instructions', () => {
 })
 
 describe('guided lesson', () => {
+  it('shows drawing tools to teachers and students, while presentations render ink as read-only', () => {
+    const demo = JSON.stringify({code:'print(4)',output:'4',explanation:'Print a number.'})
+    const text = '# GUIDED LESSON\n## Check\n```demo\n'+demo+'\n```'
+    expect(renderToStaticMarkup(<GuidedLesson text={text}/>)).toContain('Teaching annotation tools')
+    expect(renderToStaticMarkup(<GuidedLesson text={text} teacher/>)).toContain('Teaching annotation tools')
+    const state = patchExample(emptyPresenter(),'0:1',{ink:[{id:'stroke',color:'#ffe066',width:4,points:[{x:10,y:20}]}]})
+    const display = renderToStaticMarkup(<GuidedLesson text={text} teacher presentation={{state,setState:()=>{},enabled:true,readOnly:true}}/>)
+    expect(display).toContain('stroke="#ffe066"')
+    expect(display).not.toContain('Teaching annotation tools')
+  })
   it('shows section navigation and a real formative check without exposing the answer', () => {
     const check = JSON.stringify({question:'What is the list length?',options:['2','3','4'],answer:1,feedback:'One object is added.'})
     const html = renderToStaticMarkup(<GuidedLesson text={'# GUIDED LESSON\n## Practice\nPredict first.\n```check\n'+check+'\n```\n## Apply\nFinish the activity.'}/>)
