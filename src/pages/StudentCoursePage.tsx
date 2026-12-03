@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase/client'
 import { useAuth } from '../features/auth/AuthProvider'
 import type { Activity, Course, Lesson, Module } from '../types/classroom'
 import { GuidedLesson, LearningInstructions } from '../components/LearningInstructions'
+import { latestAttempts,type ProgressAttempt } from '../utils/lessonProgress'
 import { displayActivityTitle, displayTitle } from '../utils/learningContent'
 
 export function StudentCoursePage() {
@@ -14,6 +15,7 @@ export function StudentCoursePage() {
   const [modules, setModules] = useState<Module[]>([])
   const [lessons, setLessons] = useState<Lesson[]>([])
   const [activities, setActivities] = useState<Activity[]>([])
+  const [codingAttempts,setCodingAttempts]=useState<ProgressAttempt[]>([])
   const [submitted, setSubmitted] = useState<string[]>([])
   const [assessmentDone, setAssessmentDone] = useState<string[]>([])
   const [drafts, setDrafts] = useState<string[]>([])
@@ -28,7 +30,7 @@ export function StudentCoursePage() {
         supabase.from('cs_modules').select('*').eq('course_id', courseId!).eq('status', 'published').order('position'),
         supabase.from('cs_lessons').select('*,cs_modules!inner(course_id),cs_assessments(id,title,status)').eq('cs_modules.course_id', courseId!).eq('status', 'published').order('position'),
         supabase.from('cs_activities').select('*,cs_lessons!inner(cs_modules!inner(course_id))').eq('cs_lessons.cs_modules.course_id', courseId!).eq('status', 'published').order('position'),
-        supabase.from('cs_activity_attempts').select('activity_id').eq('student_id', session!.user.id),
+        supabase.from('cs_activity_attempts').select('id,activity_id,student_id,status,score,submitted_at,attempt_number').eq('student_id', session!.user.id),
         supabase.from('cs_code_workspaces').select('activity_id').eq('student_id', session!.user.id),
         supabase.from('cs_assessment_submissions').select('assessment_id').eq('student_id', session!.user.id).eq('status', 'submitted'),
       ])
@@ -36,7 +38,7 @@ export function StudentCoursePage() {
       if (failed?.error) throw failed.error
       setCourse(c.data); setModules(m.data ?? []); setLessons((l.data ?? []) as unknown as Lesson[])
       setActivities((a.data ?? []) as unknown as Activity[])
-      setSubmitted((attempts.data ?? []).map(row => row.activity_id)); setDrafts((work.data ?? []).map(row => row.activity_id))
+      setCodingAttempts((attempts.data??[]) as ProgressAttempt[]); setSubmitted((attempts.data ?? []).map(row => row.activity_id)); setDrafts((work.data ?? []).map(row => row.activity_id))
       setAssessmentDone((assessments.data ?? []).map(row => row.assessment_id))
     } catch { setError('We couldn’t load this course. Check your connection. If access is restricted, ask your teacher to check your enrollment.') }
     finally { setLoading(false) }
@@ -47,9 +49,11 @@ export function StudentCoursePage() {
   const current = guided.find(l => l.id === params.get('lesson')) ?? guided[0]
   const orderedModules = [...modules].sort((a,b) => Number(b.id === current?.module_id) - Number(a.id === current?.module_id) || a.position - b.position)
   const matches = (lesson: Lesson) => !query || `${lesson.title} ${activities.filter(a => a.lesson_id === lesson.id).map(a => a.title).join(' ')}`.toLowerCase().includes(query)
+  const latest=latestAttempts(codingAttempts)
+  const passed=(id:string)=>latest.get(session?.user.id+':'+id)?.status==='passed'
   const links = (items: Activity[]) => <ul className="student-task-list">{items.map(activity => {
-    const status = submitted.includes(activity.id) ? 'Submitted' : drafts.includes(activity.id) ? 'Draft saved' : 'Not started'
-    return <li key={activity.id}><div><Link to={`/student/activity/${activity.id}`}>{displayActivityTitle(activity.title)}</Link><p>{activity.max_score} points{activity.due_at ? ` · Due ${new Date(activity.due_at).toLocaleString()}` : ''}</p></div><span className={`assessment-badge ${status === 'Submitted' ? 'submitted' : ''}`}>{status}</span><Link className="button secondary compact" aria-label={`Open ${displayActivityTitle(activity.title)}`} to={`/student/activity/${activity.id}`}>{status === 'Not started' ? 'Start activity' : 'Open activity'}</Link></li>
+    const status = passed(activity.id) ? 'Passed' : submitted.includes(activity.id) ? 'Submitted' : drafts.includes(activity.id) ? 'Draft saved' : 'Not started'
+    return <li key={activity.id}><div><Link to={`/student/activity/${activity.id}`}>{displayActivityTitle(activity.title)}</Link><p>{activity.max_score} points{activity.due_at ? ` · Due ${new Date(activity.due_at).toLocaleString()}` : ''}</p></div><span className={`assessment-badge ${status === 'Submitted'||status==='Passed' ? 'submitted' : ''}`}>{status}</span><Link className="button secondary compact" aria-label={`Open ${displayActivityTitle(activity.title)}`} to={`/student/activity/${activity.id}`}>{status === 'Not started' ? 'Start activity' : 'Open activity'}</Link></li>
   })}</ul>
   return <main className="page student-course"><Link className="back" to="/student">← Dashboard</Link><p className="eyebrow">YOUR COURSE</p><h1>{course ? displayTitle(course.title) : loading ? 'Loading course…' : 'Course unavailable'}</h1>{course && <p className="lede">{course.description}</p>}
     <label className="field course-search">Find a lesson or activity<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="For example: W10.5, functions, or clean"/></label>
@@ -64,10 +68,10 @@ export function StudentCoursePage() {
         const assessment = lesson.cs_assessments
         return <article className={`panel student-lesson${lesson.id === current?.id ? " current-lesson" : ""}`} key={lesson.id} id={`lesson-${lesson.id}`}>{lesson.id === current?.id && <p className="current-lesson-label">Current lesson</p>}<h3>{displayTitle(lesson.title)}</h3>
           {!!lesson.learning_objectives?.length && <section className="lesson-goals"><h4>What you’ll learn</h4><ul>{lesson.learning_objectives.map((objective, i) => <li key={i}>{objective}</li>)}</ul></section>}
-          {lesson.introduction && (lesson.introduction.startsWith('# GUIDED LESSON\n') ? <GuidedLesson key={lesson.id} text={lesson.introduction}/> : <details className="lesson-overview"><summary>Lesson overview and schedule</summary><LearningInstructions text={lesson.introduction}/></details>)}
+          {lesson.introduction && (lesson.introduction.startsWith('# GUIDED LESSON\n') ? <GuidedLesson key={lesson.id+':'+session?.user.id} text={lesson.introduction} lessonId={lesson.id} studentId={session?.user.id} coding={{required:required.length,passed:required.filter(a=>passed(a.id)).length}}/> : <details className="lesson-overview"><summary>Lesson overview and schedule</summary><LearningInstructions text={lesson.introduction}/></details>)}
           {assessment && assessment.status !== 'draft' && <section className="lesson-required"><h4>Required assessment</h4><p>{displayTitle(assessment.title)}</p><Link className="button compact" to={`/assessments/${assessment.id}`}>{assessmentDone.includes(assessment.id) ? 'View submission' : assessment.status === 'closed' ? 'View closed assessment' : 'Open assessment'}</Link></section>}
-          {required.length > 0 && <section><h4>Required activities</h4>{links(required)}</section>}
-          {extension.length > 0 && <section><h4>Extension activities</h4><p>Additional practice after your required work.</p>{links(extension)}</section>}
+          {required.length > 0 && <section><h4>Programming Exercises · Required</h4>{links(required)}</section>}
+          {extension.length > 0 && <section><h4>Programming Exercises · Extensions</h4><p>Additional practice after your required work.</p>{links(extension)}</section>}
           {!tasks.length && <p className="filter-summary">No coding activities are available in this lesson yet. Some activities may require a prerequisite submission.</p>}
         </article>
       })}</section>

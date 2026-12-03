@@ -1,5 +1,5 @@
 // Teaching cues are keyed by the published lesson's section titles, not their position.
-export type TeachingCue = { say?: string[]; ask?: string[]; type?: string[]; draw?: string[]; expected?: string[] }
+export type TeachingCue = { say?: string[]; ask?: string[]; type?: string[]; draw?: string[]; expected?: string[]; followAlong?:string[] }
 export type SectionScript = { intro?: TeachingCue; demos?: TeachingCue[]; closing?: TeachingCue }
 export type LessonScript = Record<string,SectionScript>
 export const lessonScripts:Record<string,LessonScript> = {
@@ -23,15 +23,15 @@ export const lessonScripts:Record<string,LessonScript> = {
     {type:["Create a and b as separate lists [10, 20, 30]. Ask if they're the same. Add print(a == b) and print(a is b). Run."],say:["The double equals sign checks equality. The keyword is checks identity: the exact same object."],expected:["True, then False."]},
     {say:["Imagine you and your friend have identical worksheets. If you write on yours, does your friend's worksheet change? Same contents, different objects.","Now b refers to the same list as a. Changing an existing object is called mutation. Lists are mutable, which means their contents can change."],type:["Recreate a and b, then assign b = a. Print both comparisons. Run.","Change b[0] to 99 and print both lists."],draw:["Draw two separate lists first, then redirect the b arrow to a. Use the worksheet illustration before this comparison."],expected:["Both comparisons become True. Both lists display [99, 20, 30]."]}
    ],
-   closing:{ask:["If two lists have the same values, does that automatically mean they're the same object?"]}
+   closing:{say:["Complete the existing Section 3 concept check independently before we continue."]}
   },
   'Making a real backup': {
-   intro:{type:["December 3 continuation: 0–5 review Section 3; 5–20 copying and slicing; 20–30 functions; 30–45 practice; 45–50 exit. Keep the textbook section order and treat extra examples as self-study if needed."],say:["Do you guys play games where you can create multiple save files? Maybe you want to try something risky or experiment with your inventory. You don't want to lose your progress."],ask:["What do you normally do before trying something risky?"],draw:["Point out the original save and the working copy in the game illustration."]},
+   intro:{type:["December 3 continuation: 0–5 review Section 3; 5–20 copying and slicing; 20–32 functions; 32–47 practice; 47–50 exit. Keep the textbook section order and treat extra examples as self-study if needed."],say:["Do you guys play games where you can create multiple save files? Maybe you want to try something risky or experiment with your inventory. You don't want to lose your progress."],ask:["What do you normally do before trying something risky?"],draw:["Point out the original save and the working copy in the game illustration."]},
    demos:[
-    {say:["Let's build a very simplified version of that idea in Python. Based on what we just learned, is this actually a backup?","Beautiful. Now we can experiment with the copied inventory without changing the original."],type:["Create inventory with Sword, Potion and Shield. Start by typing backup = inventory, then stop for predictions.","Replace that line with backup = inventory.copy(). Append Gem, print both lists, then print(inventory is backup). Run."],expected:["The original has three items; the backup has four. Identity is False."]},
+    {say:["Let's build a very simplified version of that idea in Python. Based on what we just learned, is this actually a backup?","Beautiful. Now we can experiment with the copied inventory without changing the original."],type:["Create inventory with Sword, Potion and Shield. Type backup = inventory.copy(), append Gem, print both lists and print(inventory is backup). Run.","Replace inventory.copy() with inventory, run again, then restore copy()."],expected:["The original has three items; the backup has four. Identity is False."]},
     {say:["Remember slicing? Leaving both boundaries empty takes everything and creates a new outer list. Both approaches are shallow copies. Nested mutable items can still be shared, but we won't go into deep copying today."],type:["Create a = [1, 2, 3]. Set b = a[:], append 4 to b, then print both."],draw:["Write assignment: shared object; copy() and [:]: new outer list."],expected:["[1, 2, 3] and [1, 2, 3, 4]."]}
    ],
-   closing:{ask:["Which approach would you choose to protect the original gradebook?"]}
+   closing:{say:["Complete the existing Section 4 concept check independently."]}
   },
   'Lists and functions': {
    intro:{say:["Alright, guys. Remember functions? A parameter is what the function expects to receive. An argument is what we actually supply when calling the function. Point to the two names in the definition and the actual values in the call."],ask:["Can a function change something without returning anything?"]},
@@ -40,7 +40,7 @@ export const lessonScripts:Record<string,LessonScript> = {
     {say:["Remember why sort returns None? Changing something and returning something are two different actions. Sorting worked; the method simply doesn't return the sorted list."],type:["Create scores = [85, 70, 95]. Assign result = scores.sort(), print scores and result."],expected:["[70, 85, 95], then None."]},
     {ask:["How can we update the data without modifying the original list?"],say:["First make a copy, then modify the copy, and finally return it. Now we can use the new list outside the function."],type:["Define add_score(grades, new_score), copy grades into updated, append new_score and return updated.","Create scores, call the function with 100, and print scores and result."],expected:["The original has three grades; the returned list has four."]}
    ],
-   closing:{say:["The textbook pop_first example shows that a function can change a list AND return a value. Use it only if time permits. If students are still struggling with aliasing, defer extra examples rather than reducing independent practice time."],ask:["Why does assigning the result of remove() or sort() back to the list cause a problem?"]}
+   closing:{say:["Complete the existing Section 5 concept check independently. Use the optional pop_first example only if time permits. Protect independent practice time."]}
   },
   'Gradebook Simulator': {
    intro:{say:["Alright, enough talking from me. It's your turn. Imagine you're developing a feature for a school's grading system. Create an updated version of the grades while keeping the original safe.","Don't just try to get the correct output. I want you to understand why the original stays unchanged. Try a different score, then restore the required data before submitting."],type:["Protect the full 15 minutes. Open the existing CORE activity. CHALLENGE and STRETCH are optional."],ask:["What's the first thing we need to protect?","How many list objects have you actually created?","What does that method return?","Your test passed. Walk me through your code: why does it work?"]},
@@ -52,7 +52,7 @@ export const lessonScripts:Record<string,LessonScript> = {
     {type:["Create a, b = a and c = a.copy(). Append 4 to b. Write the two print statements but don't run yet."],ask:["Without running it, what are we going to get? Why are the results different?"],expected:["[1, 2, 3, 4] and [1, 2, 3]. a and b share one list; c is separate."]},
     {say:["Only if time and understanding allow: there's still one problem with our gradebook. Whose grades are these? Wouldn't it be nice to find a grade using someone's name?"],type:["Show the list, then the dictionary with three names and grades. Print the value for Jessie."],expected:["95. A dictionary associates keys with values. Save the full topic for next lesson."]}
    ],
-   closing:{say:["Good job today, everyone. See you next class!"]}
+   closing:{say:["Complete the transfer check independently. Make sure you have submitted CORE. Good job today, everyone. See you next class!"]}
   },
   'Optional review: sorting, joining and collections': {intro:{say:["This is self-study revision, not part of today's 50-minute teaching sequence. Revisit only if a student needs support."]}}
  }
