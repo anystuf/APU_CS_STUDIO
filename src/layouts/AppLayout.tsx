@@ -6,6 +6,7 @@ import { useAuth } from '../features/auth/AuthProvider'
 
 export function AppLayout() {
   const { role, signOut } = useAuth()
+  const canProject = role === 'teacher' || role === 'admin'
   const { pathname } = useLocation()
   const compact = pathname === '/python-ide'
   const [openPath, setOpenPath] = useState<string | null>(null)
@@ -41,17 +42,17 @@ export function AppLayout() {
     try { await signOut() } catch { setError('Could not sign out. Check your connection and try again.') }
     finally { setSigningOut(false) }
   }
-  return <div className={`app-shell ${compact ? 'ide-app-shell' : ''} ${projector ? 'projector-mode' : ''}`}>
+  return <div className={`app-shell ${compact ? 'ide-app-shell' : ''} ${canProject && projector ? 'projector-mode' : ''}`}>
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); content.current?.focus(); content.current?.scrollIntoView() }}>Skip to main content</a>
     <header className="topbar" onKeyDown={event => { if (event.key === 'Escape' && menuOpen) { setOpenPath(null); menu.current?.focus() } }}>
       <NavLink className="brand" to="/" aria-label={`${appConfig.appName} home`}>{appConfig.appName}</NavLink>
       <button ref={menu} className="icon-button navigation-toggle" aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setOpenPath(menuOpen ? null : pathname)}>{menuOpen ? <X size={20}/> : <Menu size={20}/>} {menuOpen ? 'Close menu' : 'Menu'}</button>
       <nav id="primary-navigation" className={`classroom-nav ${menuOpen ? 'menu-open' : ''}`} aria-label="Main navigation" onClick={event => { const link = (event.target as HTMLElement).closest('a'); if (link) { setOpenPath(null); if (link.hash === window.location.hash) menu.current?.focus() } }}>
         <NavLink end to={role === 'student' ? '/student' : '/teacher'}>Dashboard</NavLink><NavLink to="/assessments">Quiz & Code</NavLink><NavLink to="/python-ide">Python IDE</NavLink>
-        {(role === 'teacher' || role === 'admin') && <><NavLink to="/teacher/semester">Semester plan</NavLink><NavLink to="/teacher/courses">Courses & students</NavLink><NavLink to="/teacher/submissions">Student code</NavLink><NavLink to="/teacher/workspaces">Student workspaces</NavLink></>}
+        {canProject && <><NavLink to="/teacher/semester">Semester plan</NavLink><NavLink to="/teacher/courses">Courses & students</NavLink><NavLink to="/teacher/submissions">Student code</NavLink><NavLink to="/teacher/workspaces">Student workspaces</NavLink></>}
         <NavLink to="/help"><CircleHelp size={16} aria-hidden="true"/> Help</NavLink>
       </nav>
-      <button type="button" className="icon-button projector-toggle" aria-pressed={projector} onClick={toggleProjector}><Monitor size={18} aria-hidden="true"/> {projector ? 'Projector on' : 'Projector'}</button>
+      {canProject && <button type="button" className="icon-button projector-toggle" aria-pressed={projector} onClick={toggleProjector}><Monitor size={18} aria-hidden="true"/> {projector ? 'Projector on' : 'Projector'}</button>}
       <button className="icon-button sign-out" disabled={signingOut} onClick={() => void leave()}><LogOut size={18} aria-hidden="true"/> {signingOut ? 'Signing out…' : 'Sign out'}</button>
     </header>
     {!online && <div className="connection-notice" role="status"><WifiOff size={18} aria-hidden="true"/> You’re offline. Cloud saves and submissions need a connection. Keep this tab open and check the save status when you reconnect.</div>}
