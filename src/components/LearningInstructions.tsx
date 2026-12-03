@@ -88,7 +88,7 @@ function GuidedRun({ data, teacher = false, live, onLiveChange, readOnly=false }
 }
 function TeacherCue({ cue, title }: { cue?: TeachingCue; title: string }) {
   if (!cue) return null
-  const groups = [['SAY',cue.say],['ASK',cue.ask],['TYPE',cue.type],['FOLLOW ALONG',cue.followAlong??(cue.type?.length?['Students type the same example in their own editor and click Run code.']:undefined)],['DRAW',cue.draw],['EXPECTED',cue.expected]] as const
+  const groups = [['SAY',cue.say],['ASK',cue.ask],['TYPE',cue.type],['FOLLOW ALONG',cue.followAlong??(title.startsWith('Example ')&&cue.type?.length?['Students type the same example in their own editor and click Run code.']:undefined)],['DRAW',cue.draw],['EXPECTED',cue.expected]] as const
   return <aside className="teacher-cue" aria-label="Teaching script"><p className="teacher-cue-title">{title}</p>{groups.map(([label,lines])=>lines?.length ? <div className="teacher-cue-group" key={label}><strong>{label}</strong><div>{lines.map((line,i)=><p key={i}>{line}</p>)}</div></div>:null)}</aside>
 }
 function TeacherNotes({ script, title }: { script:SectionScript; title:string }) {

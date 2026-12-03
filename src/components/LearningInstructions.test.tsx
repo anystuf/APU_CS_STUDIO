@@ -54,7 +54,7 @@ describe('guided lesson', () => {
   it('shows section navigation and a real formative check without exposing the answer', () => {
     const check = JSON.stringify({question:'What is the list length?',options:['2','3','4'],answer:1,feedback:'One object is added.'})
     const html = renderToStaticMarkup(<GuidedLesson text={'# GUIDED LESSON\n## Practice\nPredict first.\n```check\n'+check+'\n```\n## Apply\nFinish the activity.'}/>)
-    expect(html).toContain('Check your understanding')
+    expect(html).toContain('Check Your Understanding')
     expect(html).toContain('What is the list length?')
     expect(html).toContain('Apply')
     expect(html).toContain('0/2 sections reviewed')
@@ -117,12 +117,15 @@ describe('teacher live coding', () => {
     expect(html).toContain('Show example')
     expect(html).not.toContain('HIDDEN_PYTHON')
   })
-  it('keeps the student example editor and standard code blocks', () => {
+  it('starts student editors blank, offers reference examples, and preserves standard code blocks', () => {
     const demo=JSON.stringify({code:'print("REFERENCE")',output:'REFERENCE',explanation:'Explanation'})
     const html=renderToStaticMarkup(<GuidedLesson text={'# GUIDED LESSON\n## Practice\n```demo\n'+demo+'\n```\n\n```python\nprint("STATIC_EXAMPLE")\n```'}/>)
     expect(html).toContain('example.py')
     expect(html).toContain('STATIC_EXAMPLE')
-    expect(html).not.toContain('Show example')
+    expect(html).toContain('Show example')
+    expect(html).toContain('Follow Along')
+    expect(html).not.toContain('print(&quot;REFERENCE&quot;)')
+    expect(html).not.toContain('print("REFERENCE")')
   })
 })
 
