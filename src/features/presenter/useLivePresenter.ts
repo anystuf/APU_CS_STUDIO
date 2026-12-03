@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
-import {supabase} from '../lib/supabase/client'
-import {decodePresenter,emptyPresenter,type PresenterState,type PresenterControl} from '../utils/presenterState'
+import {supabase} from '../../lib/supabase/client'
+import {decodePresenter,emptyPresenter,type PresenterState,type PresenterControl} from '../../utils/presenterState'
 const table='cs_presenter_sessions'
 const cols='id,lesson_id,state,revision,ended,expires_at'
 type Row={id:string;lesson_id:string;state:unknown;revision:number;ended:boolean;expires_at:string}
