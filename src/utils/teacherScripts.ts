@@ -26,7 +26,7 @@ export const lessonScripts:Record<string,LessonScript> = {
    closing:{ask:["If two lists have the same values, does that automatically mean they're the same object?"]}
   },
   'Making a real backup': {
-   intro:{say:["Do you guys play games where you can create multiple save files? Maybe you want to try something risky or experiment with your inventory. You don't want to lose your progress."],ask:["What do you normally do before trying something risky?"],draw:["Point out the original save and the working copy in the game illustration."]},
+   intro:{type:["December 3 continuation: 0–5 review Section 3; 5–20 copying and slicing; 20–30 functions; 30–45 practice; 45–50 exit. Keep the textbook section order and treat extra examples as self-study if needed."],say:["Do you guys play games where you can create multiple save files? Maybe you want to try something risky or experiment with your inventory. You don't want to lose your progress."],ask:["What do you normally do before trying something risky?"],draw:["Point out the original save and the working copy in the game illustration."]},
    demos:[
     {say:["Let's build a very simplified version of that idea in Python. Based on what we just learned, is this actually a backup?","Beautiful. Now we can experiment with the copied inventory without changing the original."],type:["Create inventory with Sword, Potion and Shield. Start by typing backup = inventory, then stop for predictions.","Replace that line with backup = inventory.copy(). Append Gem, print both lists, then print(inventory is backup). Run."],expected:["The original has three items; the backup has four. Identity is False."]},
     {say:["Remember slicing? Leaving both boundaries empty takes everything and creates a new outer list. Both approaches are shallow copies. Nested mutable items can still be shared, but we won't go into deep copying today."],type:["Create a = [1, 2, 3]. Set b = a[:], append 4 to b, then print both."],draw:["Write assignment: shared object; copy() and [:]: new outer list."],expected:["[1, 2, 3] and [1, 2, 3, 4]."]}
@@ -34,17 +34,17 @@ export const lessonScripts:Record<string,LessonScript> = {
    closing:{ask:["Which approach would you choose to protect the original gradebook?"]}
   },
   'Lists and functions': {
-   intro:{say:["Alright, guys. Remember functions? A parameter is the name in the definition, and an argument is the value we pass into the call."],ask:["Can a function change something without returning anything?"]},
+   intro:{say:["Alright, guys. Remember functions? A parameter is what the function expects to receive. An argument is what we actually supply when calling the function. Point to the two names in the definition and the actual values in the call."],ask:["Can a function change something without returning anything?"]},
    demos:[
     {type:["Define add_score(grades) with grades.append(100). Create scores, call the function and print scores. Pause before running."],say:["There's no return statement, but the parameter grades refers to the same list as scores. A change beyond returning a result is a side effect. Sometimes that's exactly what we want."],draw:["Use the shared-list function illustration; draw two arrows to the same list."],expected:["[75, 82, 90, 100]"]},
     {say:["Remember why sort returns None? Changing something and returning something are two different actions. Sorting worked; the method simply doesn't return the sorted list."],type:["Create scores = [85, 70, 95]. Assign result = scores.sort(), print scores and result."],expected:["[70, 85, 95], then None."]},
     {ask:["How can we update the data without modifying the original list?"],say:["First make a copy, then modify the copy, and finally return it. Now we can use the new list outside the function."],type:["Define add_score(grades, new_score), copy grades into updated, append new_score and return updated.","Create scores, call the function with 100, and print scores and result."],expected:["The original has three grades; the returned list has four."]}
    ],
-   closing:{say:["If students are still struggling with aliasing, defer this section rather than reducing independent practice time."]}
+   closing:{say:["The textbook pop_first example shows that a function can change a list AND return a value. Use it only if time permits. If students are still struggling with aliasing, defer extra examples rather than reducing independent practice time."],ask:["Why does assigning the result of remove() or sort() back to the list cause a problem?"]}
   },
   'Gradebook Simulator': {
    intro:{say:["Alright, enough talking from me. It's your turn. Imagine you're developing a feature for a school's grading system. Create an updated version of the grades while keeping the original safe.","Don't just try to get the correct output. I want you to understand why the original stays unchanged. Try a different score, then restore the required data before submitting."],type:["Protect the full 15 minutes. Open the existing CORE activity. CHALLENGE and STRETCH are optional."],ask:["What's the first thing we need to protect?","How many list objects have you actually created?","What does that method return?","Your test passed. Walk me through your code: why does it work?"]},
-   closing:{say:["Support students who need the previous list-method activity; don't assume missing submissions mean low ability. Give early finishers the reusable function challenge."]}
+   closing:{say:["Support students who need the previous list-method activity; don't assume missing submissions mean low ability. Give early finishers the reusable function challenge or the optional multi-case transfer activity. Ask students to explain why the original remains unchanged; review the comment manually."]}
   },
   'Exit ticket and next lesson': {
    intro:{say:["Alright, let's wrap things up. Before you go, I have a quick question."]},
