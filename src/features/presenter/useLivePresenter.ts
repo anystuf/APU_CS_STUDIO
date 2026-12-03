@@ -24,6 +24,7 @@ export function useLivePresenter(lessonId:string,ownerId:string,followId:string)
    const {data,error}=await supabase.from(table).insert({owner_id:ownerId,lesson_id:lessonId,state:snapshot}).select(cols).single()
    if(error||!data)throw error??new Error('Session unavailable')
    rev.current=Number(data.revision);sent.current=JSON.stringify(snapshot);active.current=data.id;setSessionId(data.id);setStatus('Live sync on')
+   return data.id as string
   }catch{setStatus('Could not start live sync. Try again.')}finally{setBusy(false)}
  }
  const stop=async()=>{

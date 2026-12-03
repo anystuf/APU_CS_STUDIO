@@ -21,10 +21,20 @@ function LessonView({lessonId}:{lessonId:string}){
  const live=useLivePresenter(lessonId,session?.user.id??'',following)
  const presenting=!!following||params.get('present')==='1'
  const script=lessonScripts[lessonId]
- const showScript=!following&&!!script&&params.get('script')==='1'
+ const showScript=!presenting&&!!script&&params.get('script')==='1'
  const toggleScript=()=>{const next=new URLSearchParams(params);next.set('script',showScript?'0':'1');setParams(next)}
  const [copied,setCopied]=useState('')
- const displayLink=live.sessionId?window.location.origin+window.location.pathname+'#/teacher/lesson/'+lessonId+'?present=1&follow='+live.sessionId:''
+ const displayUrl=(id:string)=>window.location.origin+window.location.pathname+'#/teacher/lesson/'+lessonId+'?present=1&follow='+id
+ const displayLink=live.sessionId?displayUrl(live.sessionId):''
+ const startDisplay=async()=>{
+  setCopied('')
+  const display=window.open('about:blank','_blank','popup')
+  if(display)display.opener=null
+  const id=await live.start()
+  if(!id){display?.close();return}
+  if(display&&!display.closed)display.location.replace(displayUrl(id))
+  else setCopied('Use Open synced display to launch the presentation.')
+ }
  const copyLink=async()=>{try{await navigator.clipboard.writeText(displayLink);setCopied('Display link copied')}catch{setCopied('Copy the display link from the field below.')}}
  const [lesson,setLesson]=useState<Lesson|null>(null)
  const [module,setModule]=useState<Module|null>(null)
@@ -40,7 +50,7 @@ function LessonView({lessonId}:{lessonId:string}){
  }catch{setError('Lesson unavailable. Check your course permissions or retry.')}finally{setLoading(false)}},[lessonId])
  useEffect(()=>{void load()},[load])
  return <main className={`page teacher-lesson-view${presenting?' teacher-lesson-present':''}`}>
-  <div className="teacher-lesson-toolbar">{!following&&module&&<Link className="back" to={`/teacher/course/${module.course_id}`}><ArrowLeft size={16}/> Course lessons</Link>}{!following&&<button className="button secondary compact" onClick={()=>setParams(presenting?{}:{present:'1'})}><Monitor size={16}/> {presenting?'Exit presentation':'Present lesson'}</button>}{!following&&script&&<button className="button secondary compact" aria-pressed={showScript} onClick={toggleScript}>{showScript?'Hide teacher notes':'Teacher notes'}</button>}{!presenting&&module&&<Link className="button secondary compact" to={`/teacher/course/${module.course_id}/progress?lesson=${lessonId}`}><ClipboardCheck size={16}/> Student progress</Link>}{!following&&lesson?.introduction?.startsWith('# GUIDED LESSON\n')&&<button className="button compact" disabled={live.busy} onClick={()=>void(live.sessionId?live.stop():live.start())}><Radio size={16}/> {live.busy?'Working…':live.sessionId?'Stop live sync':'Start live sync'}</button>}{following&&<span className="presenter-status" role="status"><Radio size={16}/> {live.status||'Connecting…'}</span>}</div>
+  <div className="teacher-lesson-toolbar">{!following&&module&&<Link className="back" to={`/teacher/course/${module.course_id}`}><ArrowLeft size={16}/> Course lessons</Link>}{!following&&<button className="button secondary compact" onClick={()=>setParams(presenting?{}:{present:'1'})}><Monitor size={16}/> {presenting?'Exit presentation':'Present lesson'}</button>}{!presenting&&script&&<button className="button secondary compact" aria-pressed={showScript} onClick={toggleScript}>{showScript?'Hide teacher notes':'Teacher notes'}</button>}{!presenting&&module&&<Link className="button secondary compact" to={`/teacher/course/${module.course_id}/progress?lesson=${lessonId}`}><ClipboardCheck size={16}/> Student progress</Link>}{!following&&lesson?.introduction?.startsWith('# GUIDED LESSON\n')&&<button className="button compact" disabled={live.busy} onClick={()=>void(live.sessionId?live.stop():startDisplay())}><Radio size={16}/> {live.busy?'Working…':live.sessionId?'Stop live sync':'Start live sync'}</button>}{following&&<span className="presenter-status" role="status"><Radio size={16}/> {live.status||'Connecting…'}</span>}</div>
   {!following&&live.status&&<p className="presenter-status" role="status">{live.status}</p>}
   {!following&&displayLink&&<section className="presenter-controls" aria-label="Live sync controls"><strong>Projector display</strong><p>Open the display on a second window or device signed in with your teacher account. Teacher notes stay here.</p><div className="teacher-lesson-actions"><a className="button compact" href={displayLink} target="_blank" rel="noopener noreferrer">Open synced display</a><button className="button secondary compact" onClick={()=>void copyLink()}>Copy display link</button></div><input aria-label="Display link" value={displayLink} readOnly onFocus={e=>e.currentTarget.select()}/>{copied&&<p role="status">{copied}</p>}</section>}
   {following&&!live.ready&&<p className="status" role="status">{live.ended?'The teacher ended this session.':'Waiting for the teacher’s live lesson state.'}</p>}
