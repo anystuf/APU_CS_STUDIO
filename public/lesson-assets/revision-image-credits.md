@@ -1,0 +1,3 @@
+# Revision illustration credits
+
+Original teaching diagrams for APU CS Studio. The data-types, operators and conditional diagrams incorporate icons from OpenMoji (https://openmoji.org/; source https://github.com/hfg-gmuend/openmoji/tree/master/color/svg): books 1F4DA, thermometer 1F321, credit card 1F4B3, check mark 2705, money bag 1F4B0, abacus 1F9EE. Icons resized and placed in new diagrams; source icon artwork otherwise unchanged. Those three composite SVGs are provided under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). All other revision diagrams are original. Textbook references: Think Python 3e (concepts only, no copied figures), Python tutorial, Runestone.

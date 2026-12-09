@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" role="img" aria-label="Representing real information with Python data types"><title>Representing real information with Python data types</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#516778"/></marker></defs><rect x="0" y="0" width="900" height="330" rx="0" fill="#fbfcfd" stroke="none" stroke-width="1.5"/><text x="32" y="38" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#183447" text-anchor="start">Representing real information with Python data types</text><rect x="28" y="64" width="414" height="105" rx="9" fill="#fff" stroke="#bdcdd8" stroke-width="1.5"/><svg x="40" y="80" width="72" height="72" viewBox="0 0 72 72">
+  <g>
+    <path fill="#fff" d="M61.2167,21.6411,37.911,15.0386a1.0068,1.0068,0,0,0-.5537.0019l-22.5947,6.627a.9484.9484,0,0,0-.1365.0719,5.3829,5.3829,0,0,0-1.8343,9.5426,5.3642,5.3642,0,0,0,.0663,8.6968,5.3776,5.3776,0,0,0,1.4856,9.5022l23.0146,6.7128a1.0034,1.0034,0,0,0,.5547.002l23.3057-6.6514a1.0008,1.0008,0,0,0,.7255-.9619V22.603A1,1,0,0,0,61.2167,21.6411Z"/>
+    <polygon fill="#92d3f5" points="37.638 15.976 60.944 22.579 37.638 29.231 15.044 22.603 37.638 15.976"/>
+    <path fill="#61b2e4" d="M15.0823,24.7275,37.0756,31.174a2,2,0,0,0,1.1113.0039l23.2947-6.7653a.613.613,0,0,0,.442-.5794l.0189-1.2508L37.6381,29.2547,15.08,22.6425a4.4,4.4,0,0,0-.4554,8.4813l23.014,6.713,24.2115-6.91.04-1.2423a.6255.6255,0,0,0-.7968-.6215L37.6442,35.7552l-22.4226-6.54a2.4,2.4,0,0,1-.1393-4.4873"/>
+    <path fill="#d22f27" d="M15.0823,33.4092l21.9933,6.4465a1.9988,1.9988,0,0,0,1.1113.004l23.2947-6.7653a.6131.6131,0,0,0,.442-.5794l.0189-1.2508L37.6381,37.9365,15.08,31.3243a4.4,4.4,0,0,0-.4554,8.4813l23.014,6.713,24.2115-6.91.04-1.2424a.6254.6254,0,0,0-.7968-.6214L37.6442,44.437l-22.4226-6.54a2.4,2.4,0,0,1-.1393-4.4873"/>
+    <path fill="#5c9e31" d="M15.0823,42.1549l21.9933,6.4465a2,2,0,0,0,1.1113.0039L61.4816,41.84a.613.613,0,0,0,.442-.5794l.0189-1.2507L37.6381,46.6821,15.08,40.07a4.4,4.4,0,0,0-.4554,8.4813l23.014,6.713,24.2115-6.91.04-1.2424a.6254.6254,0,0,0-.7968-.6214L37.6442,53.1827l-22.4226-6.54a2.4,2.4,0,0,1-.1393-4.4873"/>
+    <polygon fill="#61b2e4" points="44.32 17.794 38.594 16.172 16 22.799 21.81 24.504 44.32 17.794"/>
+  </g>
+  <g>
+    <polygon fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" points="37.638 16 60.944 22.603 37.638 29.255 15.044 22.627 37.638 16"/>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.08,22.6425a4.4,4.4,0,0,0-.4554,8.4813l23.0141,6.713,23.3057-6.6516"/>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.08,31.2942a4.4,4.4,0,0,0-.4554,8.4813l23.0141,6.713,23.3057-6.6516"/>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.08,40.04a4.4,4.4,0,0,0-.4554,8.4813l23.0141,6.713,23.3057-6.6516"/>
+  </g>
+</svg>
+<text x="126" y="90" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#23669f" text-anchor="start">int</text><text x="126" y="118" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="600" fill="#183447" text-anchor="start">books = 3</text><text x="126" y="143" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" fill="#516778" text-anchor="start">Number of books</text><rect x="458" y="64" width="414" height="105" rx="9" fill="#fff" stroke="#bdcdd8" stroke-width="1.5"/><svg x="470" y="80" width="72" height="72" viewBox="0 0 72 72">
+  <g>
+    <path fill="#fff" d="m35.9709,3.4517h0c-3.0012,0-4.6841,2.4329-4.6841,5.4341v23.106h9.1182l.25-23.106c.0001-3.0012-1.6829-5.4341-4.6841-5.4341Z"/>
+    <path fill="#ea5a47" d="m40.5656,47.4983c3.526,1.8284,6.4344,5.5058,6.4344,9.7445,0,6.0613-4.9249,10.9749-11,10.9749s-11-4.9136-11-10.9749c0-4.2539,3.1375-8.1981,6.6841-10.0196l.0891-18.521s7.572,1.437,8.7737-1.1432l.0187,19.9394Z"/>
+    <path fill="#d22f27" d="m37.0415,29.403c1.6925-.1501,1.2824-.3294,3.4859-1.2412l.0236,18.8285c.0007.5571.182,1.1036.5349,1.5383,2.1678,2.6707,5.2519,5.2117,5.2519,9.0919,0,5.9935-4.9899,10.0365-10.4309,10.0365,0,0,10.1031-7.6096,1.692-16.5858-.3555-.3793-.551-1.2297-.551-1.7749l-.0064-19.8933Z"/>
+  </g>
+  <g>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m38.3874,35.9133c-.7217.1599-1.9748.2657-3.3999.2657-2.2364,0-4.0494-.2606-4.0494-.582"/>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m38.3874,43.6108c-.7217.1599-1.9748.2657-3.3999.2657-2.2364,0-4.0494-.2606-4.0494-.582"/>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m38.3874,28.2158c-.7217.1599-1.9748.2657-3.3999.2657-2.2364,0-4.0494-.2606-4.0494-.582"/>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m38.3874,20.5183c-.7217.1599-1.9748.2657-3.3999.2657-2.2364,0-4.0494-.2606-4.0494-.582"/>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m29.6634,49.4624c1.2934-.9629,1.2755-2.2365,1.2755-2.2365V8.6385c0-2.807,2.2755-5.0825,5.0825-5.0825s5.0825,2.2755,5.0825,5.0825v38.5874s.0052,1.2859,1.2986,2.2488c2.3101,1.8633,3.7879,4.7172,3.7879,7.9162,0,5.614-4.5511,10.1651-10.1651,10.1651s-10.1651-4.5511-10.1651-10.1651c0-1.5355.3405-2.9915.95-4.2966"/>
+    <path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m38.3874,12.8208c-.7217.1599-1.9748.2657-3.3999.2657-2.2364,0-4.0494-.2606-4.0494-.582"/>
+  </g>
+</svg>
+<text x="556" y="90" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#23669f" text-anchor="start">float</text><text x="556" y="118" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="600" fill="#183447" text-anchor="start">temperature = 28.5</text><text x="556" y="143" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" fill="#516778" text-anchor="start">Temperature in °C</text><rect x="28" y="180" width="414" height="105" rx="9" fill="#fff" stroke="#bdcdd8" stroke-width="1.5"/><svg x="40" y="196" width="72" height="72" viewBox="0 0 72 72">
+  <g>
+    <path fill="#92D3F5" stroke="none" stroke-miterlimit="10" stroke-width="2" d="M59.9589,52.7943H12.0411 c-0.5523,0-1-0.4477-1-1v-29.547c0-0.5523,0.4477-1,1-1h47.9178c0.5523,0,1,0.4477,1,1v29.547 C60.9589,52.3466,60.5112,52.7943,59.9589,52.7943z"/>
+    <path fill="#3F3F3F" stroke="none" stroke-miterlimit="10" stroke-width="2" d="M60,31H12c-0.5523,0-1-0.4477-1-1v-2.8 c0-0.5523,0.4477-1,1-1h48c0.5523,0,1,0.4477,1,1V30C61,30.5523,60.5523,31,60,31z"/>
+    <path fill="#FCEA2B" stroke="none" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M20.9984,47.8h-1.9471c-1.6645,0-3.0264-1.3619-3.0264-3.0264v-1.9471c0-1.6645,1.3619-3.0265,3.0264-3.0265h1.9471 c1.6645,0,3.0264,1.3619,3.0264,3.0265v1.9471C24.0249,46.4381,22.663,47.8,20.9984,47.8z"/>
+  </g>
+  <g/>
+  <g/>
+  <g/>
+  <g>
+    <path fill="none" stroke="#000000" stroke-miterlimit="10" stroke-width="2" d="M59.9589,52.7943H12.0411 c-0.5523,0-1-0.4477-1-1v-29.547c0-0.5523,0.4477-1,1-1h47.9178c0.5523,0,1,0.4477,1,1v29.547 C60.9589,52.3466,60.5112,52.7943,59.9589,52.7943z"/>
+    <path fill="none" stroke="#000000" stroke-miterlimit="10" stroke-width="2" d="M60,31H12c-0.5523,0-1-0.4477-1-1v-2.8 c0-0.5523,0.4477-1,1-1h48c0.5523,0,1,0.4477,1,1V30C61,30.5523,60.5523,31,60,31z"/>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M20.9984,47.8h-1.9471c-1.6645,0-3.0264-1.3619-3.0264-3.0264v-1.9471c0-1.6645,1.3619-3.0265,3.0264-3.0265h1.9471 c1.6645,0,3.0264,1.3619,3.0264,3.0265v1.9471C24.0249,46.4381,22.663,47.8,20.9984,47.8z"/>
+  </g>
+</svg>
+<text x="126" y="206" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#23669f" text-anchor="start">str</text><text x="126" y="234" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="600" fill="#183447" text-anchor="start">student_id = &quot;0017&quot;</text><text x="126" y="259" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" fill="#516778" text-anchor="start">Identifier (keep leading zeros)</text><rect x="458" y="180" width="414" height="105" rx="9" fill="#fff" stroke="#bdcdd8" stroke-width="1.5"/><svg x="470" y="196" width="72" height="72" viewBox="0 0 72 72">
+  <g>
+    <path fill="#B1CC33" stroke="none" d="M53.1887,52.843H20.5794c-0.3752,0-0.6794-0.2955-0.6794-0.66v-31.68c0-0.3645,0.3042-0.66,0.6794-0.66 h21.5062h1.2918h2.0097h6.6745h1.1271c0.3752,0,0.6794,0.2955,0.6794,0.66v31.68C53.8681,52.5475,53.5639,52.843,53.1887,52.843z"/>
+    <path fill="#FFFFFF" stroke="none" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M30.66,30.538c-1.85-2.61-6.18-0.11-4.32,2.52c3.19,4.51,5.87,9.25,7.91,14.38c0.84,2.09,4.23,2.65,4.83,0 c2.83-12.6,8.21-27.17,20.68-33c2.91-1.36,0.38-5.67-2.52-4.32c-11.43,5.35-17.68,17.36-21.23,29.25 C34.45,36.318,32.68,33.378,30.66,30.538z"/>
+  </g>
+  <g/>
+  <g/>
+  <g/>
+  <g>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M53,22.642v30.476c0,0.3645-0.2955,0.66-0.66,0.66H20.66c-0.3645,0-0.66-0.2955-0.66-0.66v-31.68c0-0.3645,0.2955-0.66,0.66-0.66 h20.0814h0.5672"/>
+    <path fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M30.66,30.538c-1.85-2.61-6.18-0.11-4.32,2.52c3.19,4.51,5.87,9.25,7.91,14.38c0.84,2.09,4.23,2.65,4.83,0 c2.83-12.6,8.21-27.17,20.68-33c2.91-1.36,0.38-5.67-2.52-4.32c-11.43,5.35-17.68,17.36-21.23,29.25 C34.45,36.318,32.68,33.378,30.66,30.538z"/>
+  </g>
+</svg>
+<text x="556" y="206" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" fill="#23669f" text-anchor="start">bool</text><text x="556" y="234" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="600" fill="#183447" text-anchor="start">is_paid = True</text><text x="556" y="259" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" fill="#516778" text-anchor="start">Payment status</text><text x="32" y="315" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" fill="#516778" text-anchor="start">Icons: OpenMoji • CC BY-SA 4.0</text></svg>

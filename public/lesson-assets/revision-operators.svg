@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 285" role="img" aria-label="Splitting 17 students into groups of 5"><title>Splitting 17 students into groups of 5</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#516778"/></marker></defs><rect x="0" y="0" width="900" height="285" rx="0" fill="#fbfcfd" stroke="none" stroke-width="1.5"/><text x="32" y="38" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#183447" text-anchor="start">Splitting 17 students into groups of 5</text><svg x="34" y="65" width="64" height="64" viewBox="0 0 72 72">
+  <g>
+    <polygon fill="#fff" points="13.3305 20.8916 13.5232 39.2893 58.4098 39.0967 58.2172 21.3732 13.3305 20.8916"/>
+    <circle cx="20.1969" cy="19.7365" r="2.7237" fill="#ea5a47"/>
+    <path fill="#d22f27" d="m21.2765,17.0572c.8111,1.2649.4432,2.9478-.8216,3.7589-.895.5739-2.0423.5739-2.9373,0,.8086,1.2674,2.4915,1.6394,3.7589.8309s1.6394-2.4915.8309-3.7589c-.2132-.3341-.4967-.6177-.8309-.8309Z"/>
+    <circle cx="30.8343" cy="19.7365" r="2.7237" fill="#ea5a47"/>
+    <path fill="#d22f27" d="m31.9139,17.0572c.8111,1.2649.4432,2.9478-.8216,3.7589-.895.5739-2.0423.5739-2.9373,0,.8086,1.2674,2.4915,1.6394,3.7589.8309s1.6394-2.4915.8309-3.7589c-.2132-.3341-.4967-.6177-.8309-.8309Z"/>
+    <circle cx="37.6971" cy="19.7365" r="2.7237" fill="#ea5a47"/>
+    <path fill="#d22f27" d="m38.7767,17.0572c.8111,1.2649.4432,2.9478-.8216,3.7589-.895.5739-2.0423.5739-2.9373,0,.8086,1.2674,2.4915,1.6394,3.7589.8309s1.6394-2.4915.8309-3.7589c-.2132-.3341-.4967-.6177-.8309-.8309Z"/>
+    <circle cx="45.2462" cy="19.7365" r="2.7237" fill="#ea5a47"/>
+    <path fill="#d22f27" d="m46.3258,17.0572c.8111,1.2649.4432,2.9478-.8216,3.7589-.895.5739-2.0423.5739-2.9373,0,.8086,1.2674,2.4915,1.6394,3.7589.8309s1.6394-2.4915.8309-3.7589c-.2132-.3341-.4967-.6177-.8309-.8309Z"/>
+    <circle cx="23.9309" cy="30.3739" r="2.7237" fill="#fcea2b"/>
+    <path fill="#f1b31c" d="m25.0105,27.6946c.8111,1.2648.4434,2.9477-.8214,3.7588-.895.574-2.0424.574-2.9374,0,.8086,1.2673,2.4915,1.6392,3.7588.8307s1.6392-2.4915.8307-3.7588c-.2131-.334-.4966-.6175-.8307-.8307Z"/>
+    <circle cx="31.1369" cy="30.3739" r="2.7237" fill="#fcea2b"/>
+    <path fill="#f1b31c" d="m32.2165,27.6946c.8112,1.2648.4435,2.9476-.8213,3.7588-.8951.5741-2.0426.5741-2.9376,0,.8085,1.2675,2.4914,1.6396,3.7588.8311,1.2675-.8085,1.6396-2.4914.8311-3.7588-.2132-.3342-.4968-.6179-.8311-.8311Z"/>
+    <circle cx="47.2645" cy="30.3739" r="2.7237" fill="#fcea2b"/>
+    <path fill="#f1b31c" d="m48.3441,27.6946c.8111,1.2648.4434,2.9477-.8214,3.7588-.895.574-2.0424.574-2.9374,0,.8086,1.2673,2.4915,1.6392,3.7588.8307s1.6392-2.4915.8307-3.7588c-.2131-.334-.4966-.6175-.8307-.8307Z"/>
+    <circle cx="54.8136" cy="30.3739" r="2.7237" fill="#fcea2b"/>
+    <path fill="#f1b31c" d="m55.8933,27.6946c.8112,1.2648.4435,2.9476-.8213,3.7588-.8951.5741-2.0426.5741-2.9376,0,.8085,1.2675,2.4914,1.6396,3.7588.8311,1.2675-.8085,1.6396-2.4914.8311-3.7588-.2132-.3342-.4968-.6179-.8311-.8311Z"/>
+    <circle cx="23.9309" cy="41.0113" r="2.7237" fill="#f4aa41"/>
+    <path fill="#e27022" d="m25.0106,38.332c.8112,1.2648.4435,2.9476-.8213,3.7588-.8951.5741-2.0426.5741-2.9376,0,.8085,1.2675,2.4914,1.6396,3.7588.8311s1.6396-2.4914.8311-3.7588c-.2132-.3342-.4968-.6179-.8311-.8311Z"/>
+    <circle cx="31.1369" cy="41.0113" r="2.7237" fill="#f4aa41"/>
+    <path fill="#e27022" d="m32.2165,38.332c.8112,1.2648.4435,2.9476-.8213,3.7588-.8951.5741-2.0426.5741-2.9376,0,.8085,1.2675,2.4914,1.6396,3.7588.8311s1.6396-2.4914.8311-3.7588c-.2132-.3342-.4968-.6179-.8311-.8311Z"/>
+    <circle cx="41.088" cy="41.0113" r="2.7237" fill="#f4aa41"/>
+    <path fill="#e27022" d="m42.1676,38.332c.8112,1.2648.4435,2.9476-.8213,3.7588-.8951.5741-2.0426.5741-2.9376,0,.8085,1.2675,2.4914,1.6396,3.7588.8311s1.6396-2.4914.8311-3.7588c-.2132-.3342-.4968-.6179-.8311-.8311Z"/>
+    <circle cx="51.4227" cy="41.0113" r="2.7237" fill="#f4aa41"/>
+    <path fill="#e27022" d="m52.5024,38.332c.8112,1.2648.4435,2.9476-.8213,3.7588-.8951.5741-2.0426.5741-2.9376,0,.8085,1.2675,2.4914,1.6396,3.7588.8311s1.6396-2.4914.8311-3.7588c-.2132-.3342-.4968-.6179-.8311-.8311Z"/>
+  </g>
+  <g>
+    <line x1="12.0921" x2="12.0921" y1="58.8737" y2="12.8737" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="48.651" x2="59.5457" y1="19.7366" y2="19.7365" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="41.0235" x2="41.8915" y1="19.7366" y2="19.7366" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="34.1442" x2="34.407" y1="19.7366" y2="19.7366" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="23.5864" x2="27.4731" y1="19.7366" y2="19.7366" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="12.8594" x2="16.8908" y1="19.7366" y2="19.7366" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="59.9079" x2="59.9079" y1="58.8737" y2="12.8737" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <circle cx="20.1969" cy="19.7365" r="2.7237" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1.3618"/>
+    <circle cx="30.8343" cy="19.7365" r="2.7237" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1.3618"/>
+    <circle cx="37.6971" cy="19.7365" r="2.7237" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1.3618"/>
+    <circle cx="45.2462" cy="19.7365" r="2.7237" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1.3618"/>
+    <line x1="58.0749" x2="58.8594" y1="30.3739" y2="30.3739" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="50.5571" x2="51.5424" y1="30.3739" y2="30.3739" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="34.4797" x2="43.9218" y1="30.3739" y2="30.3739" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="27.1829" x2="27.885" y1="30.3739" y2="30.3739" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="12.8594" x2="20.6344" y1="30.3739" y2="30.3739" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <circle cx="23.9309" cy="30.3739" r="2.7237" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1.3618"/>
+    <circle cx="31.1369" cy="30.3739" r="2.7237" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1.3618"/>
+    <circle cx="47.2645" cy="30.3739" r="2.7237" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1.3618"/>
+    <circle cx="54.8137" cy="30.3739" r="2.7237" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1.3618"/>
+    <line x1="54.7598" x2="58.8594" y1="41.0113" y2="41.0113" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="44.4396" x2="48.0712" y1="41.0113" y2="41.0113" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="34.4578" x2="37.7914" y1="41.0113" y2="41.0113" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="27.2519" x2="27.812" y1="41.0113" y2="41.0113" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <line x1="12.8594" x2="20.606" y1="41.0113" y2="41.0113" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+    <circle cx="23.9309" cy="41.0113" r="2.7237" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1.3618"/>
+    <circle cx="31.1369" cy="41.0113" r="2.7237" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1.3618"/>
+    <circle cx="41.088" cy="41.0113" r="2.7237" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1.3618"/>
+    <circle cx="51.4228" cy="41.0113" r="2.7237" fill="none" stroke="#000" stroke-miterlimit="10" stroke-width="1.3618"/>
+  </g>
+</svg>
+<text x="113" y="88" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" fill="#183447" text-anchor="start">17 students</text><text x="113" y="115" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" fill="#516778" text-anchor="start">5 students per full group</text><circle cx="55" cy="161" r="11" fill="#23669f"/><rect x="45" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="89" cy="161" r="11" fill="#23669f"/><rect x="79" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="123" cy="161" r="11" fill="#23669f"/><rect x="113" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="157" cy="161" r="11" fill="#23669f"/><rect x="147" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="191" cy="161" r="11" fill="#23669f"/><rect x="181" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="266" cy="161" r="11" fill="#23669f"/><rect x="256" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="300" cy="161" r="11" fill="#23669f"/><rect x="290" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="334" cy="161" r="11" fill="#23669f"/><rect x="324" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="368" cy="161" r="11" fill="#23669f"/><rect x="358" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="402" cy="161" r="11" fill="#23669f"/><rect x="392" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="477" cy="161" r="11" fill="#23669f"/><rect x="467" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="511" cy="161" r="11" fill="#23669f"/><rect x="501" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="545" cy="161" r="11" fill="#23669f"/><rect x="535" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="579" cy="161" r="11" fill="#23669f"/><rect x="569" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="613" cy="161" r="11" fill="#23669f"/><rect x="603" y="174" width="20" height="23" rx="6" fill="#23669f"/><circle cx="688" cy="161" r="11" fill="#d97706"/><rect x="678" y="174" width="20" height="23" rx="6" fill="#d97706"/><circle cx="722" cy="161" r="11" fill="#d97706"/><rect x="712" y="174" width="20" height="23" rx="6" fill="#d97706"/><text x="125" y="221" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="600" fill="#23669f" text-anchor="middle">Full group</text><text x="336" y="221" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="600" fill="#23669f" text-anchor="middle">Full group</text><text x="547" y="221" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="600" fill="#23669f" text-anchor="middle">Full group</text><text x="758" y="221" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="600" fill="#516778" text-anchor="middle">2 remaining</text><text x="35" y="252" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" fill="#183447" text-anchor="start">17 // 5 = 3 full groups       17 % 5 = 2 students left</text><text x="32" y="270" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" fill="#516778" text-anchor="start">Icons: OpenMoji • CC BY-SA 4.0</text></svg>
