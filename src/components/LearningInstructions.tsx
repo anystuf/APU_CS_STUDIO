@@ -113,7 +113,9 @@ function GuidedSectionBody({ markdown, teacher = false, sectionIndex, control, c
       } catch { /* malformed content remains visible as Markdown */ }
     }
     const hasSortFigure = /!\[[^\]]*\]\(lesson-assets\/sort-selection-passes\.svg\)/.test(part)
-    return wrap(<><Markdown components={lessonImages} allowedElements={bodyElements} unwrapDisallowed>{part.replace(/\u2014/g, '-')}</Markdown>{hasSortFigure&&<SelectionSortSimulation snapshot={control.state.sorts?.[key]} readOnly={control.readOnly} onChange={next=>{if(!control.readOnly)control.setState(old=>({...old,sorts:{...old.sorts,[key]:next}}))}}/>}</>)
+    const hasBubbleFigure = /!\[[^\]]*\]\(lesson-assets\/sort-bubble-passes\.svg\)/.test(part)
+    const bubbleKey=sectionIndex+':'+(i+10000)
+    return wrap(<><Markdown components={lessonImages} allowedElements={bodyElements} unwrapDisallowed>{part.replace(/\u2014/g, '-')}</Markdown>{hasSortFigure&&<SelectionSortSimulation snapshot={control.state.sorts?.[key]} readOnly={control.readOnly} onChange={next=>{if(!control.readOnly)control.setState(old=>({...old,sorts:{...old.sorts,[key]:next}}))}}/>}{hasBubbleFigure&&<SelectionSortSimulation algorithm="bubble" snapshot={control.state.sorts?.[bubbleKey]} readOnly={control.readOnly} onChange={next=>{if(!control.readOnly)control.setState(old=>({...old,sorts:{...old.sorts,[bubbleKey]:next}}))}}/>}</>)
   })}</>
 }
 export function GuidedLesson({ text, teacher = false, script, presentation, lessonId, studentId, coding }: { text: string; teacher?: boolean; script?:LessonScript;presentation?:PresenterControl;lessonId?:string;studentId?:string;coding?:{required:number;passed:number} }) {
