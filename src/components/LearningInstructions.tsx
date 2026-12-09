@@ -112,11 +112,8 @@ function GuidedSectionBody({ markdown, teacher = false, sectionIndex, control, c
         }
       } catch { /* malformed content remains visible as Markdown */ }
     }
-    const components: Components = {...lessonImages, p:({node,children})=>{
-      const isSortFigure=node?.children.some(child=>child.type==='element'&&child.tagName==='img'&&child.properties.src==='lesson-assets/sort-selection-passes.svg')
-      return isSortFigure?<><p>{children}</p><SelectionSortSimulation snapshot={control.state.sorts?.[key]} readOnly={control.readOnly} onChange={next=>{if(!control.readOnly)control.setState(old=>({...old,sorts:{...old.sorts,[key]:next}}))}}/></>:<p>{children}</p>
-    }}
-    return wrap(<Markdown components={components} allowedElements={bodyElements} unwrapDisallowed>{part.replace(/\u2014/g, '-')}</Markdown>)
+    const hasSortFigure = /!\[[^\]]*\]\(lesson-assets\/sort-selection-passes\.svg\)/.test(part)
+    return wrap(<><Markdown components={lessonImages} allowedElements={bodyElements} unwrapDisallowed>{part.replace(/\u2014/g, '-')}</Markdown>{hasSortFigure&&<SelectionSortSimulation snapshot={control.state.sorts?.[key]} readOnly={control.readOnly} onChange={next=>{if(!control.readOnly)control.setState(old=>({...old,sorts:{...old.sorts,[key]:next}}))}}/>}</>)
   })}</>
 }
 export function GuidedLesson({ text, teacher = false, script, presentation, lessonId, studentId, coding }: { text: string; teacher?: boolean; script?:LessonScript;presentation?:PresenterControl;lessonId?:string;studentId?:string;coding?:{required:number;passed:number} }) {
