@@ -186,7 +186,9 @@ import { guidedSections, instructionBody, instructionSections, instructionTime }
 
 const titleComponents: Components = { p: ({ children }) => <h2>{children}</h2> }
 const titleElements = ['p', 'strong', 'em', 'code']
-const lessonImages: Components = { img: ({ src, alt }) => typeof src === "string" && /^lesson-assets\/[a-z0-9-]+\.(svg|png|webp|jpe?g)$/.test(src) ? <img className="lesson-illustration" src={`${import.meta.env.BASE_URL}${src}`} alt={alt ?? ""} loading="lazy" decoding="async"/> : <span>{alt}</span> }
+// Only explicitly reviewed external teaching images are permitted.
+const approvedLessonImages = new Set(['https://support.shoplineapp.com/hc/article_attachments/27191209252889'])
+const lessonImages: Components = { img: ({ src, alt }) => typeof src === "string" && ( /^lesson-assets\/[a-z0-9-]+\.(svg|png|webp|jpe?g)$/.test(src) || approvedLessonImages.has(src)) ? <img className="lesson-illustration" src={approvedLessonImages.has(src) ? src : `${import.meta.env.BASE_URL}${src}`} alt={alt ?? ""} loading="lazy" decoding="async" referrerPolicy={approvedLessonImages.has(src) ? "no-referrer" : undefined}/> : <span>{alt}</span> }
 const bodyElements = ['img', 'p', 'strong', 'em', 'code', 'pre', 'ol', 'ul', 'li', 'a', 'blockquote', 'hr', 'h2', 'h3', 'h4', 'br']
 
 export function LearningInstructions({ text, teacher = false }: { text: string; teacher?:boolean }) {
