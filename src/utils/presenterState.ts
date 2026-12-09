@@ -1,7 +1,8 @@
+import {isSortSnapshot,type SortSnapshot} from './selectionTrace'
 import type {InkStroke} from './ink'
 import type {Dispatch,SetStateAction} from 'react'
 export type ExampleState={code:string;result:string;running:boolean;revealed:boolean;showExample:boolean;ink?:InkStroke[]}
-export type PresenterState={active:number;complete:number[];examples:Record<string,ExampleState>;checks:Record<string,number|null>;scroll:{block:string;fraction:number}}
+export type PresenterState={active:number;complete:number[];examples:Record<string,ExampleState>;checks:Record<string,number|null>;sorts?:Record<string,SortSnapshot>;scroll:{block:string;fraction:number}}
 export type PresenterControl={state:PresenterState;setState:Dispatch<SetStateAction<PresenterState>>;readOnly:boolean;enabled:boolean;syncTabs?:boolean}
 export const emptyExample=(code=''):ExampleState=>({code,result:'',running:false,revealed:false,showExample:false,ink:[]})
 export const emptyPresenter=():PresenterState=>({active:0,complete:[],examples:{},checks:{},scroll:{block:'section',fraction:0}})
@@ -17,5 +18,6 @@ export function decodePresenter(x:unknown):PresenterState|null{
   if(!Array.isArray(e.ink)||e.ink.length>100||!e.ink.every(stroke=>obj(stroke)&&typeof stroke.id==='string'&&typeof stroke.color==='string'&&/^#[0-9a-f]{6}$/i.test(stroke.color)&&[2,4,8].includes(Number(stroke.width))&&Array.isArray(stroke.points)&&stroke.points.length<=500&&stroke.points.every(point=>obj(point)&&typeof point.x==='number'&&Number.isFinite(point.x)&&typeof point.y==='number'&&Number.isFinite(point.y))))return null
  }
  for(const [k,v] of Object.entries(x.checks))if(!/^\d+:\d+$/.test(k)||(v!==null&&(!Number.isInteger(v)||Number(v)<0)))return null
+ if(x.sorts!==undefined&&(!obj(x.sorts)||Object.entries(x.sorts).some(([k,v])=>!/^\d+:\d+$/.test(k)||!isSortSnapshot(v))))return null
  return x as PresenterState
 }

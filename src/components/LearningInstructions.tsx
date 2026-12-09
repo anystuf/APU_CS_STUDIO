@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type SetStateAction } from 'react'
 import { TeachingInk } from './TeachingInk'
+import { SelectionSortSimulation } from './SelectionSortSimulation'
 import CodeMirror from '@uiw/react-codemirror'
 import { python } from '@codemirror/lang-python'
 import { Check, ChevronLeft, ChevronRight, Play, RotateCcw, Square } from 'lucide-react'
@@ -111,7 +112,11 @@ function GuidedSectionBody({ markdown, teacher = false, sectionIndex, control, c
         }
       } catch { /* malformed content remains visible as Markdown */ }
     }
-    return wrap(<Markdown components={lessonImages} allowedElements={bodyElements} unwrapDisallowed>{part.replace(/\u2014/g, '-')}</Markdown>)
+    const components: Components = {...lessonImages, p:({node,children})=>{
+      const isSortFigure=node?.children.some(child=>child.type==='element'&&child.tagName==='img'&&child.properties.src==='lesson-assets/sort-selection-passes.svg')
+      return isSortFigure?<><p>{children}</p><SelectionSortSimulation snapshot={control.state.sorts?.[key]} readOnly={control.readOnly} onChange={next=>{if(!control.readOnly)control.setState(old=>({...old,sorts:{...old.sorts,[key]:next}}))}}/></>:<p>{children}</p>
+    }}
+    return wrap(<Markdown components={components} allowedElements={bodyElements} unwrapDisallowed>{part.replace(/\u2014/g, '-')}</Markdown>)
   })}</>
 }
 export function GuidedLesson({ text, teacher = false, script, presentation, lessonId, studentId, coding }: { text: string; teacher?: boolean; script?:LessonScript;presentation?:PresenterControl;lessonId?:string;studentId?:string;coding?:{required:number;passed:number} }) {
