@@ -74,7 +74,7 @@ describe('guided lesson', () => {
 })
 
 describe('learning studio modes',()=>{
-  const text='# GUIDED LESSON\\n## Understand\\nA variable stores a value.\\n\\n```demo\\n'+JSON.stringify({code:'value = 3\\nprint(value)',output:'3',explanation:'The variable refers to an integer.'})+'\\n```\\n## Check\\nTry a concept check.'
+  const text='# GUIDED LESSON\n## Understand\nA variable stores a value.\n\n```demo\n'+JSON.stringify({code:'value = 3\nprint(value)',output:'3',explanation:'The variable refers to an integer.'})+'\n```\n## Check\nTry a concept check.'
   it('offers Learn and Practice to students, without exposing teacher-only mode',()=>{
     const html=renderToStaticMarkup(<GuidedLesson text={text}/>);
     expect(html).toContain('Choose learning mode');expect(html).toContain('Learn');expect(html).toContain('Practice');expect(html).not.toContain('Teach mode');expect(html).toContain('aria-pressed="true"><svg');
