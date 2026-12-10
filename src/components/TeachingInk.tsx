@@ -76,7 +76,7 @@ export function TeachingInk({ children, syncScope, ink, onInkChange, readOnly = 
     else if (id !== null) setStrokes(current => current.map(stroke => stroke.id === id && stroke.points.length < 500 && (stroke.points.length===1 || Math.hypot(p.x-stroke.points.at(-1)!.x,p.y-stroke.points.at(-1)!.y)>2) ? { ...stroke, points: [...stroke.points, p] } : stroke))
   }
   return <div className="teaching-ink">
-    {!readOnly && <div className="ink-toolbar" role="group" aria-label="Teaching annotation tools">
+    {!readOnly && toolsVisible && <div className="ink-toolbar" role="group" aria-label="Teaching annotation tools">
       <button type="button" aria-pressed={tool === 'edit'} onClick={() => setTool('edit')} title="Edit code and scroll (Escape)"><MousePointer2 size={16}/> Edit</button>
       <button type="button" aria-pressed={tool === 'pen'} onClick={() => setTool('pen')}><PenLine size={16}/> Pen</button>
       {colors.map(item => <button type="button" key={item.name} className="ink-color" aria-label={`${item.name} pen`} aria-pressed={tool === 'pen' && color === item.value} onClick={() => { setColor(item.value); setTool('pen') }}><span style={{ background: item.value }}/></button>)}

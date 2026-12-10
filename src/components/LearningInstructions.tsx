@@ -53,7 +53,7 @@ function GuidedRun({ data, teacher = false, mode = 'learn', live, onLiveChange, 
     patch(emptyExample(''))
   }
   return <div className="guided-demo">
-    {!teacher&&mode==='learn'&&<p className="work-meta"><strong>Explore:</strong> Run the example, notice the output, and connect it to the explanation. These examples are practice, not graded work.</p>}
+    {!teacher&&mode==='learn'&&<p className="work-meta"><strong>Follow Along:</strong> Run the example, notice the output, and connect it to the explanation. These examples are practice, not graded work.</p>}
     {!teacher&&mode==='practice'&&<p className="work-meta guided-practice-prompt"><strong>Practice challenge:</strong> Predict the result, change one value, run your code, and explain what changed before revealing the reference.</p>}
     <div className="guided-editor"><div className="guided-editor-bar"><span>Python</span><span>{teacher ? 'live.py' : 'example.py'}</span></div>
     <TeachingInk readOnly={readOnly} toolsVisible={annotationsOpen} ink={(live??local).ink} onInkChange={action => {
