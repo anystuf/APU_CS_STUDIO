@@ -46,6 +46,7 @@ describe('guided lesson', () => {
     const text = '# GUIDED LESSON\n## Check\n```demo\n'+demo+'\n```'
     const learner=renderToStaticMarkup(<GuidedLesson text={text}/> )
     expect(learner).toContain('Annotate')
+    expect(learner).toContain('Follow Along')
     expect(learner).not.toContain('Teaching annotation tools')
     expect(renderToStaticMarkup(<GuidedLesson text={text} teacher/>)).toContain('Teaching annotation tools')
     const state = patchExample(emptyPresenter(),'0:1',{ink:[{id:'stroke',color:'#ffe066',width:4,points:[{x:10,y:20}]}]})
