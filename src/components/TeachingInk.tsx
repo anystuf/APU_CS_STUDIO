@@ -7,12 +7,13 @@ import './teaching-ink.css'
 const colors = [{ name: 'Yellow', value: '#ffe066' }, { name: 'Pink', value: '#ff81b4' }, { name: 'Cyan', value: '#65e3ff' }]
 
 /** Temporary teaching annotations. Never writes ink into source code or cloud work. */
-export function TeachingInk({ children, syncScope, ink, onInkChange, readOnly = false }: {
+export function TeachingInk({ children, syncScope, ink, onInkChange, readOnly = false, toolsVisible = true }: {
   children: ReactNode
   syncScope?: string
   ink?: InkStroke[]
   onInkChange?: Dispatch<SetStateAction<InkStroke[]>>
   readOnly?: boolean
+  toolsVisible?: boolean
 }) {
   const [tool, setTool] = useIdeTabState<'edit' | 'pen' | 'eraser'>(syncScope, 'tool', 'edit')
   const [color, setColor] = useIdeTabState(syncScope, 'color', colors[0]!.value)
@@ -51,6 +52,9 @@ export function TeachingInk({ children, syncScope, ink, onInkChange, readOnly = 
     appliedScroll.current = { x: scroller.scrollLeft, y: scroller.scrollTop }
   }, [syncScope, sharedScroll])
   useEffect(() => {
+    if (!toolsVisible) { setTool('edit'); drawing.current = null; pointer.current = null }
+  }, [toolsVisible, setTool])
+  useEffect(() => {
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { setTool('edit'); drawing.current = null; pointer.current = null } }
     window.addEventListener('keydown', escape)
     return () => window.removeEventListener('keydown', escape)
@@ -88,7 +92,7 @@ export function TeachingInk({ children, syncScope, ink, onInkChange, readOnly = 
       setCursor({ x: event.clientX - rect.left + scroll.current.x, y: event.clientY - rect.top + scroll.current.y })
     }} onPointerLeave={() => { if (syncScope) setCursor(null) }}>
       {children}
-      <svg className={`ink-overlay ink-${readOnly?'edit':tool}`} aria-label="Drawing surface over Python code" onPointerDown={event => {
+      <svg className={`ink-overlay ink-${readOnly||!toolsVisible?'edit':tool}`} aria-label="Drawing surface over Python code" onPointerDown={event => {
         if (readOnly || tool === 'edit' || (event.pointerType === 'mouse' && event.button !== 0)) return
         event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); pointer.current = event.pointerId
         if (tool === 'pen') { const id = crypto.randomUUID(), p = point(event); drawing.current = id; setStrokes(current => [...current.slice(-99), { id, color, width, points: [p] }]) }

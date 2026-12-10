@@ -41,10 +41,12 @@ describe('readable learning instructions', () => {
 })
 
 describe('guided lesson', () => {
-  it('shows drawing tools to teachers and students, while presentations render ink as read-only', () => {
+  it('keeps annotation tools available while reducing default toolbar clutter for learners', () => {
     const demo = JSON.stringify({code:'print(4)',output:'4',explanation:'Print a number.'})
     const text = '# GUIDED LESSON\n## Check\n```demo\n'+demo+'\n```'
-    expect(renderToStaticMarkup(<GuidedLesson text={text}/>)).toContain('Teaching annotation tools')
+    const learner=renderToStaticMarkup(<GuidedLesson text={text}/> )
+    expect(learner).toContain('Annotate')
+    expect(learner).not.toContain('Teaching annotation tools')
     expect(renderToStaticMarkup(<GuidedLesson text={text} teacher/>)).toContain('Teaching annotation tools')
     const state = patchExample(emptyPresenter(),'0:1',{ink:[{id:'stroke',color:'#ffe066',width:4,points:[{x:10,y:20}]}]})
     const display = renderToStaticMarkup(<GuidedLesson text={text} teacher presentation={{state,setState:()=>{},enabled:true,readOnly:true}}/>)
@@ -68,6 +70,26 @@ describe('guided lesson', () => {
     expect(html).toContain('guided-editor')
     expect(html).toContain('Show explanation')
     expect(html).not.toContain('Repetition creates a longer list.')
+  })
+})
+
+describe('learning studio modes',()=>{
+  const text='# GUIDED LESSON\\n## Understand\\nA variable stores a value.\\n\\n```demo\\n'+JSON.stringify({code:'value = 3\\nprint(value)',output:'3',explanation:'The variable refers to an integer.'})+'\\n```\\n## Check\\nTry a concept check.'
+  it('offers Learn and Practice to students, without exposing teacher-only mode',()=>{
+    const html=renderToStaticMarkup(<GuidedLesson text={text}/>);
+    expect(html).toContain('Choose learning mode');expect(html).toContain('Learn');expect(html).toContain('Practice');expect(html).not.toContain('Teach mode');expect(html).toContain('aria-pressed="true"><svg');
+  })
+  it('offers all three modes to teachers and defaults to Teach',()=>{
+    const html=renderToStaticMarkup(<GuidedLesson text={text} teacher/>);
+    expect(html).toContain('Learn');expect(html).toContain('Practice');expect(html).toContain('Teach');expect(html).toContain('Lead the class with live coding, annotations and private teaching notes.');expect(html).toContain('live.py');
+  })
+  it('practice mode focuses on exercises and keeps concept notes available on demand',()=>{
+    const html=renderToStaticMarkup(<GuidedLesson text={text} initialMode="practice"/>);
+    expect(html).toContain('Practice mode');expect(html).toContain('guided-practice-notes');expect(html).toContain('Review concept notes');expect(html).toContain('Reveal reference');expect(html).toContain('Run code');
+  })
+  it('locks a presenting teacher into Teach mode',()=>{
+    const html=renderToStaticMarkup(<GuidedLesson text={text} teacher initialMode="practice" modeLocked/>);
+    expect(html).toContain('mode-teach');expect(html).toContain('Teach mode');expect(html).not.toContain('Choose learning mode');expect(html).toContain('live.py');
   })
 })
 

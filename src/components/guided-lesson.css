@@ -78,3 +78,26 @@
 .guided-editor-resize::after { content: ''; inline-size: 32px; block-size: 3px; border-radius: 2px; background: #a9beb3; }
 .guided-editor-resize:hover, .guided-editor-resize:focus-visible { background: #385447; }
 .guided-editor-resize:focus-visible { outline: 2px solid #a9e8c4; outline-offset: -2px; }
+
+
+/* Interactive Learning Studio: explicit modes, with the existing lesson as the source of truth. */
+.learning-mode-bar{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;padding:.65rem;background:#f4f8f5;border:1px solid #d3e1d8;border-radius:.75rem}
+.learning-mode-switch{display:flex;flex-wrap:wrap;gap:.35rem}
+.learning-mode-switch button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:42px;padding:.55rem .85rem;border:1px solid #c5d4cb;border-radius:.5rem;background:#fff;color:#294338;font:inherit;font-size:.9rem;font-weight:650;cursor:pointer}
+.learning-mode-switch button[aria-pressed=true]{background:#176b4d;border-color:#176b4d;color:#fff;box-shadow:0 1px 2px #193f3220}
+.learning-mode-switch button:focus-visible,.guided-annotation-toggle:focus-visible,.guided-practice-notes summary:focus-visible{outline:3px solid #438dba;outline-offset:2px}
+.learning-mode-copy{flex:1;min-width:min(100%,260px);margin:0;color:#52665b;font-size:.84rem;line-height:1.45}
+.guided-mode-intro{display:flex;align-items:flex-start;gap:.7rem;padding:.8rem 1rem;border:1px solid #d7e3da;border-left:3px solid #b77929;border-radius:.55rem;background:#fffaf0;color:#394a40}
+.guided-mode-intro>svg{flex:none;margin-top:.1rem;color:#93621b}
+.guided-mode-intro p{margin:.2rem 0 0;font-size:.9rem;line-height:1.5}
+.guided-mode-intro.mode-intro-teach{border-left-color:#176b4d;background:#edf5ef}
+.guided-mode-intro.mode-intro-teach>svg{color:#176b4d}
+.guided-practice-prompt{padding:.65rem .8rem;border-left:3px solid #b77929;background:#fffaf0;border-radius:0 .4rem .4rem 0}
+.guided-practice-notes{margin:.8rem 0;padding:.7rem .8rem;border:1px dashed #b9cabe;border-radius:.55rem;background:#f7faf7}
+.guided-practice-notes summary{display:flex;align-items:center;gap:.45rem;min-height:38px;color:#315443;font-size:.9rem;font-weight:650;cursor:pointer}
+.guided-practice-notes[open]{border-style:solid}
+.guided-practice-notes[open] summary{padding-bottom:.45rem;border-bottom:1px solid #d7e3da}
+.mode-practice .guided-demo{padding:1rem;border:1px solid #d5e2d9;border-radius:.7rem;background:#fbfdfb}
+.mode-practice .guided-check{padding:1rem;border:1px solid #d5e2d9;border-radius:.7rem;background:#fbfdfb}
+.guided-annotation-toggle{margin-right:auto}
+@media(max-width:600px){.learning-mode-bar{align-items:stretch}.learning-mode-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.learning-mode-switch button{padding-inline:.45rem}.learning-mode-copy{min-width:100%}.guided-mode-intro{padding:.7rem}.guided-annotation-toggle{margin-right:0}}
