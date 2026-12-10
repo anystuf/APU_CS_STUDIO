@@ -1,4 +1,5 @@
 name: Quiz workspace verification
+# Phase 2 quality gate: lint, guided-lesson regression tests, and production build.
 on:
   pull_request:
     branches: [main, 'ux/course-workspace-v2']
