@@ -187,7 +187,14 @@ import { guidedSections, instructionBody, instructionSections, instructionTime }
 const titleComponents: Components = { p: ({ children }) => <h2>{children}</h2> }
 const titleElements = ['p', 'strong', 'em', 'code']
 // Only explicitly reviewed external teaching images are permitted.
-const approvedLessonImages = new Set(['https://support.shoplineapp.com/hc/article_attachments/27191209252889'])
+const approvedLessonImages = new Set(['https://support.shoplineapp.com/hc/article_attachments/27191209252889',
+  "https://upload.wikimedia.org/wikipedia/commons/f/f4/Euclidean_division_example.svg",
+  "https://upload.wikimedia.org/wikipedia/commons/f/fb/Flowchart_if_then_else.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/c/c6/Flowchart_while.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/d/d7/Flowgorithm_Functions_Main.svg",
+  "https://developers.google.com/static/edu/python/images/hello.png",
+  "https://developers.google.com/static/edu/python/images/list2.png"
+])
 const lessonImages: Components = { img: ({ src, alt }) => typeof src === "string" && ( /^lesson-assets\/[a-z0-9-]+\.(svg|png|webp|jpe?g)$/.test(src) || approvedLessonImages.has(src)) ? <img className="lesson-illustration" src={approvedLessonImages.has(src) ? src : `${import.meta.env.BASE_URL}${src}`} alt={alt ?? ""} loading="lazy" decoding="async" referrerPolicy={approvedLessonImages.has(src) ? "no-referrer" : undefined}/> : <span>{alt}</span> }
 const bodyElements = ['img', 'p', 'strong', 'em', 'code', 'pre', 'ol', 'ul', 'li', 'a', 'blockquote', 'hr', 'h2', 'h3', 'h4', 'br']
 
