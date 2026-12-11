@@ -1,7 +1,7 @@
 name: Quiz workspace verification
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'ux/course-workspace-v2']
     paths:
       - 'src/**'
       - 'package*.json'
