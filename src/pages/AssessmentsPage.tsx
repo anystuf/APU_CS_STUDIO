@@ -1,3 +1,4 @@
+import { FinalQuizImport } from '../components/FinalQuizImport'
 import { displayTitle } from '../utils/learningContent'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -35,6 +36,7 @@ export function AssessmentsPage() {
   const visibleItems = items.filter(item => (status === 'all' || (status === 'latest' ? !supersededQuizIds.has(item.id) : item.status === status)) && `${item.title} ${item.cs_courses?.title ?? ''}`.toLowerCase().includes(search.trim().toLowerCase()))
   return <main className="page assessment-page">
     <div className="page-heading"><div><p className="eyebrow">APU CLASSROOM</p><h1>Quiz & Code</h1><p className="lede">Take quizzes, run Python, and submit your work in one place.</p></div>{staff && <Link to="/assessments/new" className="button"><Plus size={18}/> Create assessment</Link>}</div>
+    {staff && <FinalQuizImport onImported={load}/>}
     <section className="assessment-banner"><ClipboardCheck size={32}/><div><h2>{staff ? 'One assessment. One submission. All your work.' : 'Your work is saved automatically.'}</h2><p>{staff ? 'Assign assessments to your class, review each student’s answers and code, and return grades and feedback.' : 'Complete the sections in any order. Check the save status before leaving, and submit when you are finished.'}</p></div></section>
     <div className="filter-toolbar"><label className="field">Search assessments<input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Assessment or course title"/></label><label className="field">Assessment status<select value={status} onChange={e => setStatus(e.target.value)}><option value="latest">Latest versions</option><option value="all">All versions (including history)</option><option value="published">Open</option>{staff && <option value="draft">Draft</option>}<option value="closed">Closed</option></select></label></div>
     {!loading && !error && <p className="filter-summary" role="status">Showing {visibleItems.length} of {items.length} assessments</p>}
