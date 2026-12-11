@@ -52,7 +52,8 @@ export function StudentCoursePage() {
   const latest=latestAttempts(codingAttempts)
   const passed=(id:string)=>latest.get(session?.user.id+':'+id)?.status==='passed'
   const links = (items: Activity[]) => <ul className="student-task-list">{items.map(activity => {
-    const status = passed(activity.id) ? 'Passed' : submitted.includes(activity.id) ? 'Submitted' : drafts.includes(activity.id) ? 'Draft saved' : 'Not started'
+    const attempt = latest.get(session?.user.id+':'+activity.id)
+    const status = passed(activity.id) ? 'Passed' : attempt?.status === 'failed' ? 'Needs attention' : submitted.includes(activity.id) ? 'Submitted' : drafts.includes(activity.id) ? 'Draft saved' : 'Not started'
     return <li key={activity.id}><div><Link to={`/student/activity/${activity.id}`}>{displayActivityTitle(activity.title)}</Link><p>{activity.max_score} points{activity.due_at ? ` · Due ${new Date(activity.due_at).toLocaleString()}` : ''}</p></div><span className={`assessment-badge ${status === 'Submitted'||status==='Passed' ? 'submitted' : ''}`}>{status}</span><Link className="button secondary compact" aria-label={`Open ${displayActivityTitle(activity.title)}`} to={`/student/activity/${activity.id}`}>{status === 'Not started' ? 'Start activity' : 'Open activity'}</Link></li>
   })}</ul>
   return <main className="page student-course"><Link className="back" to="/student">← Dashboard</Link><p className="eyebrow">YOUR COURSE</p><h1>{course ? displayTitle(course.title) : loading ? 'Loading course…' : 'Course unavailable'}</h1>{course && <p className="lede">{course.description}</p>}
@@ -68,11 +69,11 @@ export function StudentCoursePage() {
         const assessment = lesson.cs_assessments
         return <article className={`panel student-lesson${lesson.id === current?.id ? " current-lesson" : ""}`} key={lesson.id} id={`lesson-${lesson.id}`}>{lesson.id === current?.id && <p className="current-lesson-label">Current lesson</p>}<h3>{displayTitle(lesson.title)}</h3>
           {!!lesson.learning_objectives?.length && <section className="lesson-goals"><h4>What you’ll learn</h4><ul>{lesson.learning_objectives.map((objective, i) => <li key={i}>{objective}</li>)}</ul></section>}
-          {lesson.introduction && (lesson.introduction.startsWith('# GUIDED LESSON\n') ? <GuidedLesson key={lesson.id+':'+session?.user.id} text={lesson.introduction} lessonId={lesson.id} studentId={session?.user.id} coding={{required:required.length,passed:required.filter(a=>passed(a.id)).length}}/> : <details className="lesson-overview"><summary>Lesson overview and schedule</summary><LearningInstructions text={lesson.introduction}/></details>)}
-          {assessment && assessment.status !== 'draft' && <section className="lesson-required"><h4>Required assessment</h4><p>{displayTitle(assessment.title)}</p><Link className="button compact" to={`/assessments/${assessment.id}`}>{assessmentDone.includes(assessment.id) ? 'View submission' : assessment.status === 'closed' ? 'View closed assessment' : 'Open assessment'}</Link></section>}
+          {lesson.introduction && (lesson.introduction.startsWith('# GUIDED LESSON\n') ? <GuidedLesson key={lesson.id+':'+session?.user.id} text={lesson.introduction} lessonId={lesson.id} studentId={session?.user.id} coding={{required:required.length,passed:required.filter(a=>passed(a.id)).length}}/> : <details className="lesson-overview"><summary>Lesson notes</summary><LearningInstructions text={lesson.introduction}/></details>)}
+          {assessment && assessment.status !== 'draft' && <section className="lesson-required"><h4>Assessment</h4><p>{displayTitle(assessment.title)}</p><Link className="button compact" to={`/assessments/${assessment.id}`}>{assessmentDone.includes(assessment.id) ? 'View submission' : assessment.status === 'closed' ? 'View closed assessment' : 'Open assessment'}</Link></section>}
           {required.length > 0 && <section><h4>Programming Exercises · Required</h4>{links(required)}</section>}
           {extension.length > 0 && <section><h4>Programming Exercises · Extensions</h4><p>Additional practice after your required work.</p>{links(extension)}</section>}
-          {!tasks.length && <p className="filter-summary">No coding activities are available in this lesson yet. Some activities may require a prerequisite submission.</p>}
+          {!tasks.length && !assessment && <p className="filter-summary">Read the lesson notes. There are no coding exercises attached.</p>}
         </article>
       })}</section>
     })}</div>{!lessons.filter(matches).length && <div className="empty"><h2>No matching lessons</h2><p>Try another lesson or activity title.</p><button className="button secondary" onClick={() => setSearch('')}>Clear search</button></div>}</>}
