@@ -222,7 +222,7 @@ export function FinalQuizImport({ onImported }: { onImported: () => Promise<void
       setError(cause instanceof Error ? cause.message : 'Import failed. Re-select the same file to retry; matching records will be reused.')
     } finally { setBusy(false) }
   }
-  return <details className="panel">
+  return <details className="panel" open>
     <summary>Import revised Final Review Quiz — 15 MCQ + 5 Python tasks</summary>
     <p>Teacher only: upload the prepared JSON. Students will have a built-in Python editor and Run button for each coding task. The previous version is closed only after the revised quiz has been published successfully.</p>
     <label className="field">Teacher quiz JSON<input type="file" accept=".json,application/json" disabled={busy} onChange={async event => {
