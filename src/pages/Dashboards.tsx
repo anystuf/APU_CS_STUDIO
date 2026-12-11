@@ -152,7 +152,7 @@ export function StudentDashboard() {
 
   return <main className="page student-dashboard">
     <header className="student-dashboard-heading">
-      <div><p className="eyebrow">MY LEARNING</p><h1>{studentName.trim() ? 'Welcome back, '+studentName.trim().split(/\\s+/)[0] : 'Welcome back'}</h1><p className="lede">Your courses, upcoming work and learning progress in one place.</p></div>
+      <div><p className="eyebrow">MY LEARNING</p><h1>{studentName.trim() ? 'Welcome back, '+studentName.trim().split(/\s+/)[0] : 'Welcome back'}</h1><p className="lede">Your courses, upcoming work and learning progress in one place.</p></div>
       <Link className="button" to={currentLesson ? '/student/course/'+currentLesson.courseId+'?lesson='+encodeURIComponent(currentLesson.id) : '/python-ide'}>{currentLesson ? 'Continue learning' : 'Open Python IDE'} <ArrowRight size={17}/></Link>
     </header>
     {loading && <p role="status">Loading your learning overview…</p>}
