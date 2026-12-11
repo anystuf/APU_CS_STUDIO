@@ -1,51 +1,213 @@
-import { useCallback, useEffect, useState } from 'react'
-import { ArrowRight, BookOpen, ClipboardCheck, Code2, Users } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, CircleAlert, ClipboardCheck, Clock3, Code2, FileText, Library, Users } from 'lucide-react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthProvider'
 import { supabase } from '../lib/supabase/client'
 import { displayTitle } from '../utils/learningContent'
-import type { Course, TeacherFeedback } from '../types/classroom'
+import type { Activity, Course, TeacherFeedback } from '../types/classroom'
+import { latestAttempts, type ProgressAttempt } from '../utils/lessonProgress'
+import { activityProgressStatus, assessmentProgressStatus, type ActivityProgressStatus, type AssessmentProgressStatus } from '../utils/studentProgress'
+import { parseRecentLesson, recentLessonStorageKey } from '../utils/recentLesson'
 
 export function HomePage() { const { role } = useAuth(); return <Navigate to={role === 'student' ? '/student' : '/teacher'} replace/> }
 
+type DashboardLesson = { id:string; title:string; module_id:string; position:number; cs_modules:{course_id:string;title:string;position:number}|{course_id:string;title:string;position:number}[] }
+type DashboardActivity = Pick<Activity,'id'|'title'|'due_at'|'is_required'|'max_score'|'status'> & { cs_lessons:{id:string;title:string;cs_modules:{course_id:string;title:string}|{course_id:string;title:string}[]}|{id:string;title:string;cs_modules:{course_id:string;title:string}|{course_id:string;title:string}[]}[] }
+type DashboardAssessment = { id:string; title:string; course_id:string; status:string; due_at:string|null; questions:{kind:string}[]; cs_courses:{title:string}|{title:string}[] }
+type DashboardSubmission = { assessment_id:string; status:string; submitted_at:string|null; updated_at:string }
+type DashboardWorkItem = { id:string; title:string; courseTitle:string; kind:'activity'|'assessment'; dueAt:string|null; status:ActivityProgressStatus|AssessmentProgressStatus; href:string; detail:string }
+
+function one<T>(value:T|T[]|null|undefined):T|undefined { return Array.isArray(value) ? value[0] : value ?? undefined }
+function dueLabel(value:string|null) {
+  if (!value) return 'No due date'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? 'Date not set' : date.toLocaleDateString(undefined,{month:'short',day:'numeric'})
+}
+const workStatusLabel:Record<DashboardWorkItem['status'],string> = {
+  assigned:'Assigned',in_progress:'In progress',submitted:'Submitted',passed:'Passed',needs_attention:'Needs attention',closed:'Closed',
+}
+const dashboardFilters = [
+  {id:'assigned',label:'Assigned'},
+  {id:'in_progress',label:'In progress'},
+  {id:'submitted',label:'Submitted'},
+  {id:'needs_attention',label:'Needs attention'},
+  {id:'closed',label:'Closed / history'},
+] as const
+
 export function StudentDashboard() {
   const { session } = useAuth()
-  const [courses, setCourses] = useState<Course[]>([])
-  const [currentLesson, setCurrentLesson] = useState<{id:string;title:string;courseId:string;moduleTitle:string} | null>(null)
-  const [feedback, setFeedback] = useState<TeacherFeedback[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const userId = session?.user.id ?? ''
+  const [courses,setCourses] = useState<Course[]>([])
+  const [lessons,setLessons] = useState<DashboardLesson[]>([])
+  const [activities,setActivities] = useState<DashboardActivity[]>([])
+  const [attempts,setAttempts] = useState<ProgressAttempt[]>([])
+  const [draftIds,setDraftIds] = useState<string[]>([])
+  const [assessments,setAssessments] = useState<DashboardAssessment[]>([])
+  const [submissions,setSubmissions] = useState<DashboardSubmission[]>([])
+  const [conceptAttempts,setConceptAttempts] = useState(0)
+  const [feedback,setFeedback] = useState<TeacherFeedback[]>([])
+  const [currentLesson,setCurrentLesson] = useState<{id:string;title:string;courseId:string;courseTitle:string;moduleTitle:string}|null>(null)
+  const [currentIsRecent,setCurrentIsRecent] = useState(false)
+  const [workFilter,setWorkFilter] = useState<(typeof dashboardFilters)[number]['id']>('assigned')
+  const [loading,setLoading] = useState(true)
+  const [error,setError] = useState('')
+
   const load = useCallback(async () => {
+    if (!userId) { setLoading(false); return }
     setLoading(true); setError('')
     try {
-      const [c, f] = await Promise.all([
-        supabase.from('cs_courses').select('*,cs_enrollments!inner(student_id)').eq('cs_enrollments.student_id', session!.user.id).eq('status', 'published'),
-        supabase.from('cs_teacher_feedback').select('*,cs_activity_attempts(*,cs_activities(title))').eq('student_id', session!.user.id).order('created_at', { ascending: false }).limit(5),
+      const courseResult = await supabase.from('cs_courses').select('*,cs_enrollments!inner(student_id)').eq('cs_enrollments.student_id',userId).eq('status','published').order('created_at',{ascending:false})
+      if (courseResult.error) throw courseResult.error
+      const enrolled = (courseResult.data ?? []) as Course[]
+      const courseIds = enrolled.map(course => course.id)
+      const [lessonResult,activityResult,attemptResult,workspaceResult,assessmentResult,submissionResult,conceptResult,feedbackResult] = await Promise.all([
+        courseIds.length ? supabase.from('cs_lessons').select('id,title,module_id,position,cs_modules!inner(course_id,title,position,status)').eq('status','published').eq('cs_modules.status','published').in('cs_modules.course_id',courseIds).order('position') : Promise.resolve({data:[],error:null}),
+        courseIds.length ? supabase.from('cs_activities').select('id,title,due_at,is_required,max_score,status,cs_lessons!inner(id,title,status,cs_modules!inner(course_id,title,status))').eq('status','published').eq('cs_lessons.status','published').eq('cs_lessons.cs_modules.status','published').in('cs_lessons.cs_modules.course_id',courseIds).order('position') : Promise.resolve({data:[],error:null}),
+        supabase.from('cs_activity_attempts').select('id,student_id,activity_id,status,score,submitted_at,attempt_number').eq('student_id',userId).order('submitted_at',{ascending:false}),
+        supabase.from('cs_code_workspaces').select('activity_id').eq('student_id',userId),
+        courseIds.length ? supabase.from('cs_assessments').select('id,title,course_id,status,due_at,questions,cs_courses!inner(title)').in('course_id',courseIds).neq('status','draft').order('created_at',{ascending:false}) : Promise.resolve({data:[],error:null}),
+        supabase.from('cs_assessment_submissions').select('assessment_id,status,submitted_at,updated_at').eq('student_id',userId),
+        supabase.from('cs_concept_check_attempts').select('id,lesson_id,submitted_at').eq('student_id',userId),
+        supabase.from('cs_teacher_feedback').select('*,cs_activity_attempts(*,cs_activities(title))').eq('student_id',userId).order('created_at',{ascending:false}).limit(4),
       ])
-      if (c.error || f.error) throw c.error ?? f.error
-      const enrolled = (c.data ?? []) as Course[]
-      setCourses(enrolled); setFeedback((f.data ?? []) as TeacherFeedback[]); setCurrentLesson(null)
-      if (enrolled.length) {
-        const latest = await supabase.from('cs_lessons').select('id,title,cs_modules!inner(course_id,title,status)').eq('status','published').eq('cs_modules.status','published').in('cs_modules.course_id',enrolled.map(course => course.id)).like('introduction','# GUIDED LESSON%').order('created_at',{ascending:false}).limit(1).maybeSingle()
-        if (!latest.error && latest.data) {
-          const row = latest.data as unknown as {id:string;title:string;cs_modules:{course_id:string;title:string}|{course_id:string;title:string}[]}
-          const module = Array.isArray(row.cs_modules) ? row.cs_modules[0] : row.cs_modules
-          if (module && enrolled.some(course => course.id === module.course_id)) setCurrentLesson({id:row.id,title:row.title,courseId:module.course_id,moduleTitle:module.title})
-        }
-      }
-    } catch { setError('We couldn’t load your courses and feedback. Your saved work has not been changed. Check your connection and retry.') }
-    finally { setLoading(false) }
-  }, [session])
-  useEffect(() => { void load() }, [load])
-  return <main className="page">
-    <p className="eyebrow">YOUR LEARNING</p><h1>Welcome back to Computer Science</h1><p className="lede">Open your course, finish assigned work, or practice Python.</p>
-    {loading && <p role="status">Loading courses and feedback…</p>}
-    {error && <div className="alert" role="alert">{error}<button className="button secondary" onClick={() => void load()}>Retry loading</button></div>}
-    {!loading && !error && <>{currentLesson && <section className="panel current-lesson dashboard-current-lesson"><div><p className="current-lesson-label">Current lesson</p><p className="current-lesson-module">{displayTitle(currentLesson.moduleTitle)}</p><h2>{displayTitle(currentLesson.title)}</h2><p>Read the lesson, run the examples, and complete the assigned activity.</p><Link className="button link-button" to={`/student/course/${currentLesson.courseId}?lesson=${currentLesson.id}`}>Open lesson <ArrowRight size={18}/></Link></div><BookOpen size={34} aria-hidden="true"/></section>}{courses[0] ? <section className="hero-card"><div><span className="pill">Your course</span><h2>{courses[0].title}</h2><p>{currentLesson ? 'Browse chapters, review earlier lessons, and revisit practice activities.' : courses[0].description}</p><Link className="button link-button" to={`/student/course/${courses[0].id}`}>Open course <ArrowRight size={18}/></Link></div><BookOpen size={60} aria-hidden="true"/></section> : <div className="empty"><BookOpen aria-hidden="true"/><h2>You’re not enrolled in a course yet</h2><p>Ask your teacher to add you to the course. You can practice in the Python IDE while you wait.</p><Link className="button" to="/python-ide">Practice Python</Link></div>}
-    {courses.length > 1 && <section><h2>Other courses</h2><div className="course-grid">{courses.slice(1).map(c => <Link className="course-card" key={c.id} to={`/student/course/${c.id}`}><BookOpen aria-hidden="true"/><h3>{c.title}</h3><p>{c.description}</p><span className="text-link">Open course <ArrowRight size={16}/></span></Link>)}</div></section>}
-    {feedback.length > 0 && <section className="feedback-section"><h2>Teacher feedback</h2>{feedback.map(f => <article className="feedback-card" key={f.id}><h3>{f.cs_activity_attempts?.cs_activities?.title ?? 'Recent activity'}</h3><p>{f.comment}</p><time dateTime={f.created_at}>{new Date(f.created_at).toLocaleDateString()}</time></article>)}</section>}</>}
-    <div className="dashboard-actions"><Link className="action-card" to="/assessments"><ClipboardCheck aria-hidden="true"/><div><h2>Assigned assessments</h2><p>Answer questions, write code, and submit in Quiz & Code.</p></div><ArrowRight aria-hidden="true"/></Link><Link className="action-card" to="/python-ide"><Code2 aria-hidden="true"/><div><h2>Practice Python</h2><p>Run code and save files. This workspace does not submit assignments.</p></div><ArrowRight aria-hidden="true"/></Link></div>
-    <p><Link className="help-link" to="/help">How to save and submit your work →</Link></p>
+      const failed = [lessonResult,activityResult,attemptResult,workspaceResult,assessmentResult,submissionResult,conceptResult,feedbackResult].find(result => result.error)
+      if (failed?.error) throw failed.error
+      const lessonRows = (lessonResult.data ?? []) as unknown as DashboardLesson[]
+      setCourses(enrolled); setLessons(lessonRows)
+      setActivities((activityResult.data ?? []) as unknown as DashboardActivity[])
+      const attemptRows = (attemptResult.data ?? []) as ProgressAttempt[]
+      setAttempts(attemptRows)
+      setDraftIds((workspaceResult.data ?? []).map(row => row.activity_id))
+      setAssessments((assessmentResult.data ?? []) as unknown as DashboardAssessment[])
+      setSubmissions((submissionResult.data ?? []) as DashboardSubmission[])
+      setConceptAttempts(conceptResult.data?.length ?? 0)
+      setFeedback((feedbackResult.data ?? []) as TeacherFeedback[])
+
+      const recent = parseRecentLesson(localStorage.getItem(recentLessonStorageKey(userId)))
+      const sortedLessons = [...lessonRows].sort((a,b) => {
+        const am=one(a.cs_modules), bm=one(b.cs_modules)
+        return (am?.position ?? 0)-(bm?.position ?? 0) || a.position-b.position
+      })
+      const recentMatch = recent ? lessonRows.find(lesson => lesson.id===recent.lessonId && one(lesson.cs_modules)?.course_id===recent.courseId) : undefined
+      const chosen = recentMatch ?? sortedLessons[0]
+      if (chosen) {
+        const module = one(chosen.cs_modules)
+        const course = enrolled.find(item => item.id===module?.course_id)
+        setCurrentLesson(course && module ? {id:chosen.id,title:chosen.title,courseId:course.id,courseTitle:course.title,moduleTitle:module.title} : null)
+        setCurrentIsRecent(Boolean(recentMatch))
+      } else { setCurrentLesson(null); setCurrentIsRecent(false) }
+    } catch {
+      setError('We couldn’t load your learning overview. Your saved work has not been changed. Check your connection and retry.')
+    } finally { setLoading(false) }
+  },[userId])
+
+  useEffect(() => { void load() },[load])
+
+  const latest = useMemo(() => latestAttempts(attempts),[attempts])
+  const draftSet = useMemo(() => new Set(draftIds),[draftIds])
+  const submissionMap = useMemo(() => new Map(submissions.map(item => [item.assessment_id,item])),[submissions])
+  const activityStatuses = useMemo(() => new Map(activities.map(activity => [
+    activity.id,
+    activityProgressStatus(latest.get(userId+':'+activity.id),draftSet.has(activity.id)),
+  ] as const)),[activities,draftSet,latest,userId])
+
+  const workItems = useMemo(() => {
+    const items:DashboardWorkItem[] = activities.map(activity => {
+      const lesson = one(activity.cs_lessons)
+      const module = one(lesson?.cs_modules)
+      const course = courses.find(item => item.id===module?.course_id)
+      const status = activityStatuses.get(activity.id) ?? 'assigned'
+      return {id:activity.id,title:activity.title,courseTitle:course?.title ?? 'Course',kind:'activity',dueAt:activity.due_at ?? null,status,href:'/student/activity/'+activity.id,detail:(activity.is_required===false?'Optional exercise':'Required exercise')+' · '+activity.max_score+' points'}
+    })
+    for (const assessment of assessments) {
+      const submission = submissionMap.get(assessment.id)
+      const status = assessmentProgressStatus(assessment,submission)
+      const course = one(assessment.cs_courses)
+      const quizCount = (assessment.questions ?? []).filter(question => question.kind!=='python').length
+      const pythonCount = (assessment.questions ?? []).filter(question => question.kind==='python').length
+      items.push({id:assessment.id,title:assessment.title,courseTitle:course?.title ?? 'Course',kind:'assessment',dueAt:assessment.due_at, status,href:'/assessments/'+assessment.id,detail:quizCount+' quiz questions · '+pythonCount+' Python exercises'})
+    }
+    return items.sort((a,b) => {
+      if (!a.dueAt && !b.dueAt) return a.title.localeCompare(b.title)
+      if (!a.dueAt) return 1
+      if (!b.dueAt) return -1
+      return new Date(a.dueAt).getTime()-new Date(b.dueAt).getTime()
+    })
+  },[activities,activityStatuses,assessments,courses,submissionMap])
+
+  const visibleWork = workItems.filter(item => {
+    if (workFilter==='submitted') return item.status==='submitted'||item.status==='passed'
+    return item.status===workFilter
+  })
+  const required = activities.filter(activity => activity.is_required!==false)
+  const passedRequired = required.filter(activity => activityStatuses.get(activity.id)==='passed').length
+  const submittedAssessments = assessments.filter(assessment => submissionMap.get(assessment.id)?.status==='submitted').length
+  const completedCourseCount = courses.length
+  const courseLessonCount = lessons.length
+
+  return <main className="page student-dashboard">
+    <header className="student-dashboard-heading">
+      <div><p className="eyebrow">MY LEARNING</p><h1>Welcome back</h1><p className="lede">Your courses, upcoming work and learning progress in one place.</p></div>
+      <Link className="button" to={currentLesson ? '/student/course/'+currentLesson.courseId+'?lesson='+encodeURIComponent(currentLesson.id) : '/python-ide'}>{currentLesson ? 'Continue learning' : 'Open Python IDE'} <ArrowRight size={17}/></Link>
+    </header>
+    {loading && <p role="status">Loading your learning overview…</p>}
+    {error && <div className="alert" role="alert">{error}<button className="button secondary" onClick={() => void load()}>Retry</button></div>}
+    {!loading && !error && <>
+      {currentLesson && <section className="student-continue-card">
+        <div className="student-continue-copy"><span className="student-kicker">{currentIsRecent?'PICK UP WHERE YOU LEFT OFF':'START LEARNING'}</span><p className="student-course-context">{displayTitle(currentLesson.courseTitle)} · {displayTitle(currentLesson.moduleTitle)}</p><h2>{displayTitle(currentLesson.title)}</h2><p>{currentIsRecent?'Continue the lesson you last opened on this device.':'Start with the first published lesson in your course.'}</p><Link className="button" to={'/student/course/'+currentLesson.courseId+'?lesson='+encodeURIComponent(currentLesson.id)}>{currentIsRecent?'Continue lesson':'Start lesson'} <ArrowRight size={17}/></Link></div>
+        <div className="student-continue-icon"><BookOpen size={34}/></div>
+      </section>}
+      <section className="student-progress-section" aria-labelledby="student-progress-title">
+        <div className="student-section-heading"><div><p className="eyebrow">YOUR PROGRESS</p><h2 id="student-progress-title">Learning at a glance</h2></div></div>
+        <div className="student-progress-grid">
+          <article className="student-progress-card"><span className="student-progress-icon"><CheckCircle2 size={19}/></span><strong>{required.length ? passedRequired+'/'+required.length : '—'}</strong><span>Required coding exercises passed</span></article>
+          <article className="student-progress-card"><span className="student-progress-icon"><ClipboardCheck size={19}/></span><strong>{submittedAssessments+'/'+assessments.length}</strong><span>Assessments submitted</span></article>
+          <article className="student-progress-card"><span className="student-progress-icon"><FileText size={19}/></span><strong>{conceptAttempts}</strong><span>Concept-check attempts</span></article>
+          <article className="student-progress-card"><span className="student-progress-icon"><Library size={19}/></span><strong>{completedCourseCount}</strong><span>Enrolled courses · {courseLessonCount} published lessons</span></article>
+        </div>
+      </section>
+
+      <section className="student-work-section" aria-labelledby="student-work-title">
+        <div className="student-section-heading"><div><p className="eyebrow">STAY ON TRACK</p><h2 id="student-work-title">Assignments & assessments</h2></div><Link className="text-link" to="/assessments">Assessment center <ArrowRight size={15}/></Link></div>
+        <div className="student-work-filters" role="group" aria-label="Filter assigned work">
+          {dashboardFilters.map(filter => <button type="button" key={filter.id} aria-pressed={workFilter===filter.id} onClick={()=>setWorkFilter(filter.id)}>{filter.label}<span>{workItems.filter(item=>filter.id==='submitted'?item.status==='submitted'||item.status==='passed':item.status===filter.id).length}</span></button>)}
+        </div>
+        {visibleWork.length ? <ul className="student-work-list">{visibleWork.slice(0,5).map(item => <li className="student-work-item" key={item.kind+':'+item.id}>
+          <div className="student-work-kind">{item.kind==='assessment'?<ClipboardCheck size={18}/>:<Code2 size={18}/>}</div>
+          <div className="student-work-copy"><strong>{displayTitle(item.title)}</strong><span>{displayTitle(item.courseTitle)} · {item.detail}</span><small><CalendarDays size={13}/> {item.dueAt ? 'Due '+dueLabel(item.dueAt) : 'No due date'}</small></div>
+          <span className="student-status" data-status={item.status}>{workStatusLabel[item.status]}</span>
+          <Link className="button secondary compact" to={item.href}>{item.status==='assigned'?'Open':item.status==='closed'?'Review':'Continue'}</Link>
+        </li>)}</ul> : <div className="student-empty-work"><CheckCircle2 size={21}/><p>{workFilter==='assigned'?'No new work is assigned right now.':workFilter==='in_progress'?'You have no work in progress.':workFilter==='submitted'?'No submissions to review yet.':workFilter==='needs_attention'?'No coding exercises need another look.':'No closed assessments in your course history.'}</p></div>}
+      </section>
+
+      <section className="student-courses-section" aria-labelledby="student-courses-title">
+        <div className="student-section-heading"><div><p className="eyebrow">YOUR CLASSES</p><h2 id="student-courses-title">My learning</h2></div></div>
+        {courses.length ? <div className="student-course-grid">{courses.map(course => {
+          const courseLessons = lessons.filter(lesson => one(lesson.cs_modules)?.course_id===course.id)
+          const courseActivities = activities.filter(activity => one(one(activity.cs_lessons)?.cs_modules)?.course_id===course.id)
+          const courseRequired = courseActivities.filter(activity => activity.is_required!==false)
+          const coursePassed = courseRequired.filter(activity => activityStatuses.get(activity.id)==='passed').length
+          const moduleCount = new Set(courseLessons.map(lesson=>lesson.module_id)).size
+          return <article className="student-course-card" key={course.id}>
+            <div className="student-course-card-top"><span className="student-course-symbol"><BookOpen size={21}/></span><span className="student-course-tag">{moduleCount} {moduleCount===1?'module':'modules'}</span></div>
+            <h3>{displayTitle(course.title)}</h3><p>{course.description || 'Explore the published lessons and practice activities in this course.'}</p>
+            <div className="student-course-meta"><span>{courseLessons.length} published lessons</span><span>{courseRequired.length ? coursePassed+'/'+courseRequired.length+' required exercises passed' : 'No required coding exercises yet'}</span></div>
+            {courseRequired.length>0&&<div className="student-progress-track" role="progressbar" aria-label={displayTitle(course.title)+' required coding exercises passed'} aria-valuemin={0} aria-valuemax={courseRequired.length} aria-valuenow={coursePassed}><span style={{width:(coursePassed/courseRequired.length*100)+'%'}}/></div>}
+            <Link className="text-link" to={'/student/course/'+course.id}>Open course <ArrowRight size={16}/></Link>
+          </article>
+        })}</div> : <div className="empty"><BookOpen/><h2>You’re not enrolled in a course yet</h2><p>Ask your teacher to add you to a course. You can practice Python while you wait.</p><Link className="button" to="/python-ide">Practice Python</Link></div>}
+      </section>
+
+      <section className="student-quick-access" aria-labelledby="student-quick-title"><div className="student-section-heading"><div><p className="eyebrow">QUICK ACCESS</p><h2 id="student-quick-title">Learning tools</h2></div></div>
+        <div className="student-quick-grid">
+          {courses[0]&&<Link className="student-quick-card" to={'/student/course/'+courses[0].id}><Library/><span><strong>Course materials</strong><small>Browse your published lessons</small></span><ArrowRight/></Link>}
+          <Link className="student-quick-card" to="/python-ide"><Code2/><span><strong>Python IDE</strong><small>Experiment and save your code</small></span><ArrowRight/></Link>
+          <Link className="student-quick-card" to="/assessments"><ClipboardCheck/><span><strong>Quiz & Code</strong><small>Open assigned assessments</small></span><ArrowRight/></Link>
+          <Link className="student-quick-card" to="/help"><FileText/><span><strong>Learning resources</strong><small>Guides and platform help</small></span><ArrowRight/></Link>
+        </div>
+      </section>
+      {feedback.length>0&&<section className="feedback-section"><div className="student-section-heading"><div><p className="eyebrow">FEEDBACK</p><h2>From your teacher</h2></div></div>{feedback.map(item=><article className="feedback-card" key={item.id}><h3>{item.cs_activity_attempts?.cs_activities?.title??'Recent activity'}</h3><p>{item.comment}</p><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleDateString()}</time></article>)}</section>}
+    </>}
   </main>
 }
 
