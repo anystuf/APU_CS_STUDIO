@@ -251,3 +251,54 @@ a,button{-webkit-tap-highlight-color:transparent}
  .student-work-copy>span{font-size:.73rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.student-progress-track>span{transition:none}}
+
+
+/* Assessment-taking and coding workspaces share the same APU visual language. */
+.assessment-banner{background:#edf1fc;border-color:#d8e1f5}
+.assessment-banner>svg{color:var(--primary)}
+.assessment-banner p{color:#586782}
+.assessment-progress button{border-color:var(--line);color:var(--muted)}
+.assessment-progress button.complete,.quiz-option.selected{background:#edf1fc;border-color:#9aaddb;color:var(--primary)}
+.quiz-option input{accent-color:var(--primary)}
+.exam-layout{gap:16px}
+.exam-nav{border:1px solid var(--line);border-radius:12px;background:#fff}
+.exam-cell{border-color:#d4dbe7;border-radius:8px}
+.exam-cell[data-complete=true]{border-color:#82b99a;background:#e8f5ed}
+.exam-cell[aria-current=step]{outline:2px solid var(--primary);outline-offset:2px}
+.exam-timer{border-color:#d6deec;background:#f8faff}
+.exam-timer[data-grace=true]{border-color:var(--accent)}
+.exam-note-card{border-color:#e8d4a5;background:#fff9eb;color:#5b451d;box-shadow:none}
+.exam-note-head strong,.exam-note-head span,.exam-note-card small{color:#6b5529}
+.exam-note-card textarea{border-color:#d8c18b;background:#fffdf7;color:#3e3218}
+.assessment-footer{border-color:var(--line);border-radius:12px}
+.assessment-footer.sticky{box-shadow:0 8px 28px #1b2c5017}
+.assessment-success{background:#eaf5ee;border-color:#cce4d4}
+.assessment-success>svg{color:#247247}
+.assessment-confirm{border-color:var(--line);box-shadow:0 0 0 100vmax #15213c88,0 18px 50px #10204022}
+.assessment-page .question-prompt{color:var(--ink)}
+.assessment-page .question-header>strong{color:var(--primary)}
+.assessment-page .answer-key{color:var(--secondary)}
+.assessment-page .review-code{background:#111827;color:#e5e7eb}
+.assessment-page .review-output{background:#f2f5fa;color:var(--ink)}
+.workspace-page .workspace-files>button{min-height:44px}
+.workspace-page .workspace-files>button.selected{background:#edf1fc;border-color:#aebbd7;color:var(--primary)}
+.workspace-page .workspace-files h2 svg{color:var(--primary)}
+.workspace-page .code-dock button[aria-pressed=true]{background:var(--primary)}
+.workspace-page .code-dock .dock-run{background:var(--secondary);border-color:var(--secondary)}
+.workspace-page .code-dock .dock-run.danger{background:#a83c3c;border-color:#a83c3c}
+.workspace-page .console-pane header{background:#17233b}
+.workspace-page .console-pane .run-state{color:#b7c4da}
+.workspace-page .workspace-status{flex-wrap:wrap}
+@media(max-width:760px){
+ .assessment-banner{gap:12px;padding:16px}
+ .exam-layout{gap:12px}
+ .exam-nav{padding:12px}
+ .assessment-footer.sticky{bottom:8px}
+}
+@media(max-width:380px){
+ .assessment-banner>svg{width:23px;height:23px}
+ .exam-nav{padding:10px}
+ .exam-grid{gap:5px}
+ .exam-cell{min-height:40px}
+ .workspace-page .code-dock{overflow-x:auto}
+}
