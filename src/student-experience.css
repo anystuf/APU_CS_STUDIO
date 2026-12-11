@@ -302,3 +302,18 @@ a,button{-webkit-tap-highlight-color:transparent}
  .exam-cell{min-height:40px}
  .workspace-page .code-dock{overflow-x:auto}
 }
+
+/* Course activity IDE: distinguish instructions, editor, execution and submission without changing Pyodide. */
+.activity-studio .activity-submit-guide{background:#edf1fc;border-left-color:var(--secondary);color:#465775}
+.activity-studio .activity-editor-toolbar,.activity-studio .activity-console>header{background:#17233b;color:#e4eafa}
+.activity-studio .activity-editor-toolbar button,.activity-studio .activity-terminal button{background:#17233b;border-color:#52627e;color:#f4f6fb}
+.activity-studio .activity-editor-toolbar button:hover,.activity-studio .activity-terminal button:hover{border-color:#8ea2cc}
+.activity-studio .activity-console{background:#101827;border-color:#34425e}
+.activity-studio .activity-console header span{color:#bdc9df}
+.activity-studio .activity-output{color:#e4eafa}
+.activity-studio .activity-terminal input{background:#17233b;border-color:#627798}
+.activity-studio .activity-pane-switch button{border-color:var(--primary);color:var(--primary)}
+.activity-studio .activity-pane-switch button[aria-pressed=true]{background:var(--primary);color:#fff}
+.activity-studio .test-panel{border-color:var(--line);border-radius:12px}
+.activity-studio .test.passed{background:#eaf5ee;color:#225c3a}
+.activity-studio .test.failed{background:#fff0ed;color:#8a3329}
