@@ -8,6 +8,7 @@ import type { Lesson,Module,Activity } from '../types/classroom'
 import { useAuth } from '../features/auth/AuthProvider'
 import { useLivePresenter } from '../features/presenter/useLivePresenter'
 import { lessonScripts } from '../utils/teacherScripts'
+import { ActivityPreview } from '../components/ActivityPreview'
 import '../components/teacher-lessons.css'
 
 export function TeacherLessonPage(){
@@ -48,7 +49,7 @@ function LessonView({lessonId}:{lessonId:string}){
  }catch{setError('Lesson unavailable. Check your course permissions or retry.')}finally{setLoading(false)}},[lessonId])
  useEffect(()=>{void load()},[load])
  return <main className={`page teacher-lesson-view${presenting?' teacher-lesson-present':''}`}>
-  <div className="teacher-lesson-toolbar">{!following&&module&&<Link className="back" to={`/teacher/course/${module.course_id}`}><ArrowLeft size={16}/> Course lessons</Link>}{!following&&<button className="button secondary compact" onClick={()=>setParams(presenting?{}:{present:'1'})}><Monitor size={16}/> {presenting?'Exit presentation':'Present lesson'}</button>}{!presenting&&script&&<button className="button secondary compact" aria-pressed={showScript} onClick={toggleScript}>{showScript?'Hide teacher notes':'Teacher notes'}</button>}{!presenting&&module&&<Link className="button secondary compact" to={`/teacher/course/${module.course_id}/progress?lesson=${lessonId}`}><ClipboardCheck size={16}/> Student progress</Link>}{following&&<span className="presenter-status" role="status"><Radio size={16}/> {live.status||'Connecting…'}</span>}</div>
+  <div className="teacher-lesson-toolbar">{!following&&module&&<Link className="back" to={`/teacher/course/${module.course_id}`}><ArrowLeft size={16}/> Course lessons</Link>}{!following&&<button className="button secondary compact" onClick={()=>setParams(presenting?{}:{present:'1'})}><Monitor size={16}/> {presenting?'Exit presentation':'Present lesson'}</button>}{!presenting&&script&&<button className="button secondary compact" aria-pressed={showScript} onClick={toggleScript}>{showScript?'Hide teacher notes':'Teacher notes'}</button>}{!presenting&&activities.length>0&&<button className="button secondary compact" onClick={()=>document.getElementById('lesson-activities')?.scrollIntoView({behavior:'smooth',block:'start'})}>Exercise previews</button>}{!presenting&&module&&<Link className="button secondary compact" to={`/teacher/course/${module.course_id}/progress?lesson=${lessonId}`}><ClipboardCheck size={16}/> Student progress</Link>}{following&&<span className="presenter-status" role="status"><Radio size={16}/> {live.status||'Connecting…'}</span>}</div>
   {!following&&lesson?.introduction?.startsWith('# GUIDED LESSON\n')&&(
    <details className="lesson-sync-settings">
     <summary>Live sync settings <span className="lesson-sync-state">{syncTabs?'On':'Off'}</span></summary>
@@ -64,6 +65,6 @@ function LessonView({lessonId}:{lessonId:string}){
   {!loading&&!error&&lesson&&(!following||live.ready)&&<><p className="eyebrow">{module?.title} · {lesson.status}</p><h1>{displayTitle(lesson.title)}</h1>
   {!!lesson.learning_objectives?.length&&!presenting&&<details className="panel"><summary>Learning objectives</summary><ul>{lesson.learning_objectives.map((o,i)=><li key={i}>{o}</li>)}</ul></details>}
   {lesson.introduction&&(lesson.introduction.startsWith('# GUIDED LESSON\n')?<GuidedLesson text={lesson.introduction} teacher script={showScript?script:undefined} presentation={live.presentation}/>:<LearningInstructions text={lesson.introduction} teacher/>)}
-  {!presenting&&<section className="panel"><h2>Lesson activities</h2>{activities.map(a=><div className="teacher-lesson-row" key={a.id}><div><h3>{displayActivityTitle(a.title)}</h3><p>{a.is_required===false?'Extension':'Required'} · {a.status} · {a.max_score} points</p></div><div className="teacher-lesson-actions"><Link to={`/teacher/activity/${a.id}`}>Manage activity</Link><Link to={`/teacher/submissions?activity=${a.id}&tab=submitted`}>Review submissions</Link></div></div>)}</section>}</>}
+  {!presenting&&<section className="panel" id="lesson-activities"><h2>Lesson activities</h2>{lessonId==='59f81aa4-064e-49fc-a525-dc512e122bba'&&<p className="status">Dec 11 · 30 minutes revision, then 20 minutes guided correction: 04 Score Filter (8 min), 03 Character Counter (6 min), 02 Savings Goal (6 min). Open the relevant exercise preview below. Stop at 14:50.</p>}{activities.map(a=><div className="activity-preview-item" key={a.id}><div className="teacher-lesson-row"><div><h3>{displayActivityTitle(a.title)}</h3><p>{a.is_required===false?'Extension':'Required'} · {a.status} · {a.max_score} points</p></div><div className="teacher-lesson-actions"><Link to={`/teacher/activity/${a.id}`}>Manage activity</Link><Link to={`/teacher/submissions?activity=${a.id}&tab=submitted`}>Review submissions</Link></div></div><ActivityPreview activity={a}/></div>)}</section>}</>}
  </main>
 }

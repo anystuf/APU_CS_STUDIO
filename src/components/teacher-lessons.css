@@ -15,3 +15,12 @@
   .teacher-lesson-toolbar .button { font-size: .85rem; padding-inline: .65rem; white-space: normal; }
   .teacher-lesson-present .guided-layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* In-place, teacher-only exercise previews; reuse the existing code style. */
+.activity-preview-item { border-bottom: 1px solid var(--border, #46505f); padding-bottom: 12px; margin-bottom: 12px; min-width: 0; }
+.activity-preview-item:last-child { border-bottom: 0; margin-bottom: 0; }
+.activity-preview, .activity-correction { margin: 8px 0; padding: 12px; border: 1px solid var(--border, #46505f); border-radius: 8px; min-width: 0; }
+.activity-preview summary, .activity-correction summary { cursor: pointer; font-weight: 600; }
+.activity-preview-body { margin-top: 12px; min-width: 0; }
+.activity-preview-body pre { overflow-x: auto; white-space: pre; max-width: 100%; }
+#lesson-activities { scroll-margin-top: 16px; }
