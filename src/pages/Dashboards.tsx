@@ -8,6 +8,7 @@ import type { Activity, Course, TeacherFeedback } from '../types/classroom'
 import { latestAttempts, type ProgressAttempt } from '../utils/lessonProgress'
 import { activityProgressStatus, assessmentProgressStatus, type ActivityProgressStatus, type AssessmentProgressStatus } from '../utils/studentProgress'
 import { parseRecentLesson, recentLessonStorageKey } from '../utils/recentLesson'
+import { isSupersededAssessment } from '../utils/assessmentVisibility'
 
 export function HomePage() { const { role } = useAuth(); return <Navigate to={role === 'student' ? '/student' : '/teacher'} replace/> }
 
@@ -122,7 +123,7 @@ export function StudentDashboard() {
     })
     for (const assessment of assessments) {
       const submission = submissionMap.get(assessment.id)
-      const status = assessmentProgressStatus(assessment,submission)
+      const status = isSupersededAssessment(assessment.id) && submission?.status!=='submitted' ? 'closed' : assessmentProgressStatus(assessment,submission)
       const course = one(assessment.cs_courses)
       const quizCount = (assessment.questions ?? []).filter(question => question.kind!=='python').length
       const pythonCount = (assessment.questions ?? []).filter(question => question.kind==='python').length

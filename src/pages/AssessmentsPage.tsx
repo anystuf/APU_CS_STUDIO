@@ -7,12 +7,9 @@ import { useAuth } from '../features/auth/AuthProvider'
 import { formatDate } from '../utils/assessment'
 import type { Assessment } from '../types/assessment'
 import { assessmentProgressStatus, type AssessmentProgressStatus } from '../utils/studentProgress'
+import { isSupersededAssessment } from '../utils/assessmentVisibility'
 
 // Keep superseded versions out of current student assignments while retaining review history.
-const supersededQuizIds = new Set([
-  'c9ecdc7f-3eb0-41bb-b2ad-74b522b051d2',
-  '61ce36f1-f6fd-4363-96c8-c14e98e50f9a',
-])
 type SubmissionRow = { assessment_id:string; student_id:string; status:'draft'|'submitted'; submitted_at:string|null; cs_assessment_reviews?:{submission_id:string}|{submission_id:string}[]|null }
 function hasReview(row:SubmissionRow) { return Array.isArray(row.cs_assessment_reviews) ? row.cs_assessment_reviews.length>0 : Boolean(row.cs_assessment_reviews) }
 const studentFilters = [
@@ -25,7 +22,7 @@ const statusLabel:Record<AssessmentProgressStatus,string> = {
   assigned:'Assigned',in_progress:'In progress',submitted:'Submitted',closed:'Closed',
 }
 function assessmentStatus(item:Assessment,submission:SubmissionRow|undefined,now=Date.now()):AssessmentProgressStatus {
-  if (supersededQuizIds.has(item.id) && submission?.status!=='submitted') return 'closed'
+  if (isSupersededAssessment(item.id) && submission?.status!=='submitted') return 'closed'
   return assessmentProgressStatus(item,submission,now)
 }
 
@@ -64,10 +61,10 @@ export function AssessmentsPage() {
       if (studentStatus==='assigned' && status!=='assigned') return false
       if (studentStatus==='in_progress' && status!=='in_progress') return false
     } else {
-      if (staffStatus==='latest' && supersededQuizIds.has(item.id)) return false
+      if (staffStatus==='latest' && isSupersededAssessment(item.id)) return false
       if (staffStatus!=='all' && staffStatus!=='latest' && item.status!==staffStatus) return false
     }
-    return (staff || !supersededQuizIds.has(item.id) || studentStatus==='closed') &&
+    return (staff || !isSupersededAssessment(item.id) || studentStatus==='closed') &&
       (item.title+' '+(item.cs_courses?.title??'')).toLowerCase().includes(search.trim().toLowerCase())
   })
   const counts = useMemo(()=>Object.fromEntries(studentFilters.map(filter=>[filter.id,items.filter(item=>assessmentStatus(item,submissions.get(item.id))===filter.id).length])),[items,submissions])
