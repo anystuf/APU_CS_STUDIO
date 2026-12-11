@@ -9,6 +9,7 @@ import { useAuth } from '../features/auth/AuthProvider'
 import { AssessmentQuestion } from '../components/AssessmentQuestion'
 import { formatDate, initialAnswers, isAnswered, normalizeSubmission } from '../utils/assessment'
 import type { Assessment, AssessmentAnswers, AssessmentSubmission, QuestionAnswer } from '../types/assessment'
+import { isSupersededAssessment } from '../utils/assessmentVisibility'
 
 type CachedWork = { answers: AssessmentAnswers; updated_at: string }
 type ReviewMarks = Record<string, { flagged?: boolean; note?: string }>
@@ -116,7 +117,7 @@ function AssessmentWorkspace({ assessmentId }: { assessmentId: string }) {
   const finalizing = useRef(false)
   const queue = useRef<Promise<unknown>>(Promise.resolve())
   const done = submission?.status === 'submitted'
-  const closed = assessment?.status !== 'published' || Boolean(assessment.due_at && new Date(assessment.due_at).getTime() <= now)
+  const closed = !assessment || assessment.status !== 'published' || Boolean(assessment.due_at && new Date(assessment.due_at).getTime() <= now) || (!staff && isSupersededAssessment(assessment.id))
   const locked = done || busy || (!staff && closed) || (timed && (!started || expired))
   const canEdit = useRef(!locked)
   canEdit.current = !locked
