@@ -10,6 +10,7 @@ import type { Assessment, AssessmentSubmission } from '../types/assessment'
 
 // Keep superseded versions available for grading and historical review.
 const supersededQuizIds = new Set([
+  'ea58aa57-31cb-4411-83e6-5b9cf74d44c2',
   'c9ecdc7f-3eb0-41bb-b2ad-74b522b051d2',
   '61ce36f1-f6fd-4363-96c8-c14e98e50f9a',
 ])
