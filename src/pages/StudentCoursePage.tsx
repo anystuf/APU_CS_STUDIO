@@ -90,12 +90,12 @@ export function StudentCoursePage() {
     if (selected && courseId && userId) {
       try { localStorage.setItem(recentLessonStorageKey(userId),serializeRecentLesson(courseId,selected.id)) } catch { /* Lesson navigation still works if local storage is unavailable. */ }
     }
-  },[selected?.id,courseId,userId])
+  },[selected,courseId,userId])
 
   useEffect(()=>{
     if (selected) setExpandedModules([selected.module_id])
     else if (modules.length) setExpandedModules(current=>current.length?current:[modules[0]!.id])
-  },[selected?.module_id,modules])
+  },[selected,modules])
 
   const renderActivities = (items:Activity[]) => <ul className="student-task-list">{items.map(activity=>{
     const status=statusFor(activity.id)
@@ -156,7 +156,6 @@ export function StudentCoursePage() {
             {isOpen&&<div className="student-module-content" id={'module-content-'+module.id}>{moduleLessons.map((lesson,lessonIndex)=>{
               const tasks=moduleActivities.filter(activity=>activity.lesson_id===lesson.id)
               const required=tasks.filter(activity=>activity.is_required!==false)
-              const extension=tasks.filter(activity=>activity.is_required===false)
               const assessment=relationAssessment(lesson)
               const requiredPassed=required.filter(activity=>passed(activity.id)).length
               return <article className="student-module-lesson" key={lesson.id}>
