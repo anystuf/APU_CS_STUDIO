@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, CircleAlert, ClipboardCheck, Clock3, Code2, FileText, Library, Users } from 'lucide-react'
+import { ArrowRight, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Code2, FileText, Library, Users } from 'lucide-react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthProvider'
 import { supabase } from '../lib/supabase/client'
@@ -83,7 +83,8 @@ export function StudentDashboard() {
       setConceptAttempts(conceptResult.data?.length ?? 0)
       setFeedback((feedbackResult.data ?? []) as TeacherFeedback[])
 
-      const recent = parseRecentLesson(localStorage.getItem(recentLessonStorageKey(userId)))
+      let recent = null
+      try { recent = parseRecentLesson(localStorage.getItem(recentLessonStorageKey(userId))) } catch { /* Recent lesson is an optional on-device convenience. */ }
       const sortedLessons = [...lessonRows].sort((a,b) => {
         const am=one(a.cs_modules), bm=one(b.cs_modules)
         return (am?.position ?? 0)-(bm?.position ?? 0) || a.position-b.position
