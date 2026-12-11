@@ -38,6 +38,7 @@ const dashboardFilters = [
 export function StudentDashboard() {
   const { session } = useAuth()
   const userId = session?.user.id ?? ''
+  const [studentName,setStudentName] = useState('')
   const [courses,setCourses] = useState<Course[]>([])
   const [lessons,setLessons] = useState<DashboardLesson[]>([])
   const [activities,setActivities] = useState<DashboardActivity[]>([])
@@ -61,7 +62,8 @@ export function StudentDashboard() {
       if (courseResult.error) throw courseResult.error
       const enrolled = (courseResult.data ?? []) as Course[]
       const courseIds = enrolled.map(course => course.id)
-      const [lessonResult,activityResult,attemptResult,workspaceResult,assessmentResult,submissionResult,conceptResult,feedbackResult] = await Promise.all([
+      const [profileResult,lessonResult,activityResult,attemptResult,workspaceResult,assessmentResult,submissionResult,conceptResult,feedbackResult] = await Promise.all([
+        supabase.from('cs_profiles').select('full_name').eq('id',userId).maybeSingle(),
         courseIds.length ? supabase.from('cs_lessons').select('id,title,module_id,position,cs_modules!inner(course_id,title,position,status)').eq('status','published').eq('cs_modules.status','published').in('cs_modules.course_id',courseIds).order('position') : Promise.resolve({data:[],error:null}),
         courseIds.length ? supabase.from('cs_activities').select('id,title,due_at,is_required,max_score,status,cs_lessons!inner(id,title,status,cs_modules!inner(course_id,title,status))').eq('status','published').eq('cs_lessons.status','published').eq('cs_lessons.cs_modules.status','published').in('cs_lessons.cs_modules.course_id',courseIds).order('position') : Promise.resolve({data:[],error:null}),
         supabase.from('cs_activity_attempts').select('id,student_id,activity_id,status,score,submitted_at,attempt_number').eq('student_id',userId).order('submitted_at',{ascending:false}),
@@ -74,6 +76,7 @@ export function StudentDashboard() {
       const failed = [lessonResult,activityResult,attemptResult,workspaceResult,assessmentResult,submissionResult,conceptResult,feedbackResult].find(result => result.error)
       if (failed?.error) throw failed.error
       const lessonRows = (lessonResult.data ?? []) as unknown as DashboardLesson[]
+      setStudentName(profileResult.error ? '' : profileResult.data?.full_name ?? '')
       setCourses(enrolled); setLessons(lessonRows)
       setActivities((activityResult.data ?? []) as unknown as DashboardActivity[])
       const attemptRows = (attemptResult.data ?? []) as ProgressAttempt[]
@@ -149,7 +152,7 @@ export function StudentDashboard() {
 
   return <main className="page student-dashboard">
     <header className="student-dashboard-heading">
-      <div><p className="eyebrow">MY LEARNING</p><h1>Welcome back</h1><p className="lede">Your courses, upcoming work and learning progress in one place.</p></div>
+      <div><p className="eyebrow">MY LEARNING</p><h1>{studentName.trim() ? 'Welcome back, '+studentName.trim().split(/\\s+/)[0] : 'Welcome back'}</h1><p className="lede">Your courses, upcoming work and learning progress in one place.</p></div>
       <Link className="button" to={currentLesson ? '/student/course/'+currentLesson.courseId+'?lesson='+encodeURIComponent(currentLesson.id) : '/python-ide'}>{currentLesson ? 'Continue learning' : 'Open Python IDE'} <ArrowRight size={17}/></Link>
     </header>
     {loading && <p role="status">Loading your learning overview…</p>}
