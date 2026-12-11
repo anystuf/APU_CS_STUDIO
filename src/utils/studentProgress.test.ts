@@ -27,7 +27,7 @@ describe('student assessment progress', () => {
   it('does not count optional activities as required coding progress', () => {
     const result = summarizeStudentProgress(
       [{ id: 'a', is_required: true }, { id: 'b', is_required: false }],
-      new Map([['a', 'passed'], ['b', 'passed']]),
+      new Map<string, import('./studentProgress').ActivityProgressStatus>([['a', 'passed'], ['b', 'passed']]),
       [{ id: 'exam', status: 'published' }, { id: 'old', status: 'closed' }],
       new Map([['exam', { status: 'draft' }]]),
       now,

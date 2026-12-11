@@ -13,7 +13,8 @@ const supersededQuizIds = new Set([
   'c9ecdc7f-3eb0-41bb-b2ad-74b522b051d2',
   '61ce36f1-f6fd-4363-96c8-c14e98e50f9a',
 ])
-type SubmissionRow = { assessment_id:string; student_id:string; status:'draft'|'submitted'; submitted_at:string|null; cs_assessment_reviews?:{submission_id:string}[]|null }
+type SubmissionRow = { assessment_id:string; student_id:string; status:'draft'|'submitted'; submitted_at:string|null; cs_assessment_reviews?:{submission_id:string}|{submission_id:string}[]|null }
+function hasReview(row:SubmissionRow) { return Array.isArray(row.cs_assessment_reviews) ? row.cs_assessment_reviews.length>0 : Boolean(row.cs_assessment_reviews) }
 const studentFilters = [
   {id:'assigned',label:'Assigned'},
   {id:'in_progress',label:'In progress'},
@@ -96,12 +97,12 @@ export function AssessmentsPage() {
       const href=staff?'/assessments/'+item.id+'/review':'/assessments/'+item.id
       const action=staff?'Manage & grade':done?'View submission':status==='closed'?'Review details':status==='in_progress'?'Continue assessment':'Start assessment'
       return <article className="assessment-center-card" key={item.id}>
-        <div className="assessment-center-card-top"><span className="assessment-center-icon"><ClipboardCheck size={20}/></span><span className="assessment-badge" data-status={status}>{staff?(item.status==='published'?'Published':item.status==='draft'?'Draft':'Closed'):statusLabel[status]}</span></div>
+        <div className="assessment-center-card-top"><span className="assessment-center-icon"><ClipboardCheck size={20}/></span><span className="assessment-badge" data-status={status}>{staff?(item.status==='published'?'Published':item.status==='draft'?'Draft':'Closed'):statusLabel[status as AssessmentProgressStatus]}</span></div>
         <h2>{displayTitle(item.title)}</h2>
         <p className="assessment-course-name">{item.cs_courses?.title??'Computer Science'}</p>
         <div className="assessment-card-facts"><span>{quizCount} quiz questions</span><span>{pythonCount} Python exercises</span><span>{item.questions.reduce((sum,question)=>sum+question.points,0)} points</span></div>
         <p className="assessment-due">{item.due_at?'Due '+formatDate(item.due_at):'No due date'}</p>
-        {staff&&<p className="assessment-submission-count">{work.filter(row=>row.assessment_id===item.id&&row.status==='submitted').length} submissions · {work.filter(row=>row.assessment_id===item.id&&row.cs_assessment_reviews?.length).length} graded</p>}
+        {staff&&<p className="assessment-submission-count">{work.filter(row=>row.assessment_id===item.id&&row.status==='submitted').length} submissions · {work.filter(row=>row.assessment_id===item.id&&hasReview(row)).length} graded</p>}
         {!staff&&status==='closed'&&!done&&<p className="assessment-closed-note">This assessment is no longer available to start. You can review its details.</p>}
         <Link className="button secondary assessment-card-action" to={href}>{action} <ArrowRight size={16}/></Link>
         {!staff&&done&&<Link className="text-link" to={'/assessments/'+item.id+'/answers'}>Answer key & explanations <ArrowRight size={15}/></Link>}
