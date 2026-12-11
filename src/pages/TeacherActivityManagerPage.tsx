@@ -85,6 +85,7 @@ export function TeacherActivityManagerPage() {
     <Link className="back" to={hierarchy ? `/teacher/course/${hierarchy.courseId}` : '/teacher/courses'}>← Back to course</Link>
     <p className="eyebrow">COURSE ACTIVITIES</p><h1>{saved?.title}</h1>
     {hierarchy && <p>{hierarchy.path}</p>}
+    {activity.activity_type==='coding' && <p><Link className="button" to={`/teacher/activity/${activity.id}/preview`}>Open teaching IDE</Link> <Link className="button secondary" to={`/teacher/lesson/${activity.lesson_id}?exercises=1`}>Back to exercises</Link></p>}
     {message && <p role="status" className="status">{message}</p>}
     {(testError || challengeError) && <div className="alert" role="alert"><p>{testError || challengeError}</p><p>You can still update availability and due dates. We’ll leave any details that couldn’t load unchanged.</p><button className="button secondary" disabled={busy} onClick={retry}>Try loading details again</button></div>}
     {!!hierarchy?.blockers.length && <p className="alert">Before students can open this activity, publish the following: {hierarchy.blockers.join(', ')}. <Link to={`/teacher/course/${hierarchy.courseId}`}>Review course settings</Link></p>}

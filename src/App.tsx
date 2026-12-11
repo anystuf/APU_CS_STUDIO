@@ -20,6 +20,7 @@ const StudentWorkspacesPage = lazy(() => import('./pages/StudentWorkspacesPage')
 
 const StudentCoursePage = lazy(() => import('./pages/StudentLearningPage').then(module => ({ default: module.StudentCoursePage })))
 const PythonActivityPage = lazy(() => import('./pages/StudentLearningPage').then(module => ({ default: module.PythonActivityPage })))
+const TeacherPythonActivityPage = lazy(() => import('./pages/StudentLearningPage').then(module => ({ default: module.TeacherPythonActivityPage })))
 const PythonIdePage = lazy(() => import('./pages/PythonWorkspace').then(module => ({ default: module.PythonWorkspacePage })))
 const AssessmentsPage = lazy(() => import('./pages/AssessmentsPage').then(module => ({ default: module.AssessmentsPage })))
 const AssessmentBuilderPage = lazy(() => import('./pages/AssessmentBuilderPage').then(module => ({ default: module.AssessmentBuilderPage })))
@@ -46,7 +47,7 @@ function ClassroomRoutes() {
         <Route path="teacher/lesson/:lessonId" element={<TeacherLessonPage/>}/>
         <Route path="teacher/course/:courseId/progress" element={<TeacherProgressPage/>}/>
         <Route path="teacher/workspaces" element={<StudentWorkspacesPage/>}/>
-        <Route path="teacher/semester" element={<SemesterDashboardPage/>}/><Route path="teacher/activity/:activityId" element={<TeacherActivityManagerPage/>}/>
+        <Route path="teacher/semester" element={<SemesterDashboardPage/>}/><Route path="teacher/activity/:activityId" element={<TeacherActivityManagerPage/>}/><Route path="teacher/activity/:activityId/preview" element={<TeacherPythonActivityPage/>}/>
         <Route path="assessments/new" element={<AssessmentBuilderPage/>}/>
         <Route path="assessments/:assessmentId/edit" element={<AssessmentBuilderPage/>}/>
         <Route path="assessments/:assessmentId/review" element={<AssessmentReviewPage/>}/>
