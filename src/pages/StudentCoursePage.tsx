@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowDown, ArrowRight, BookOpen, CheckCircle2, ChevronDown, ChevronRight, ClipboardCheck, Code2, Library, Search } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronDown, ChevronRight, ClipboardCheck, Library, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase/client'
 import { useAuth } from '../features/auth/AuthProvider'
 import type { Activity, Course, Lesson, Module } from '../types/classroom'
